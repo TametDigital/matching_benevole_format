@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devenir bénévole — Terre Commune</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:    #2D6A4F;
+  --green-dk: #1B4332;
+  --green-lt: #D8F3DC;
+  --green-mid:#74C69D;
+  --lime:     #52B788;
+  --earth:    #A47148;
+  --earth-lt: #F5EDE3;
+  --ink:      #1A1A1A;
+  --mid:      #5A5A5A;
+  --light:    #9A9A9A;
+  --pale:     #C8C8C8;
+  --cream-0:  #FDFCFA;
+  --cream-1:  #F5F5F0;
+  --cream-2:  #E8E8E0;
+  --cream-3:  #D4D4C8;
+  --white:    #FFFFFF;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: 'DM Sans', sans-serif; background: var(--cream-1); color: var(--ink); -webkit-font-smoothing: antialiased; min-height: 100vh; }
+
+.tunnel-wrap { min-height: 100vh; display: grid; grid-template-columns: 340px 1fr; }
+
+/* ══ SIDEBAR ══ */
+.sidebar {
+  background: var(--green-dk);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  padding: 28px 20px; overflow: hidden;
+}
+.sidebar::after {
+  content: '🌿';
+  position: absolute; bottom: -10px; right: -10px;
+  font-size: 160px; opacity: 0.07; pointer-events: none;
+}
+
+/* Logo */
+.sidebar-logo { display: flex; align-items: center; gap: 14px; margin-bottom: 32px; }
+.logo-mark {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: var(--lime); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.logo-text { display: flex; flex-direction: column; }
+.logo-name { font-family: 'Lora', serif; font-size: 16px; font-weight: 700; color: #fff; line-height: 1.2; }
+.logo-sub  { font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.45); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; }
+
+/* Progress */
+.sidebar-progress-wrap { margin-bottom: 28px; }
+.sidebar-progress-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.5);
+  text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 10px;
+}
+.sidebar-progress-label span { color: var(--lime); font-size: 13px; font-weight: 700; }
+.sidebar-progress-track { height: 5px; background: rgba(255,255,255,0.15); border-radius: 3px; overflow: hidden; }
+.sidebar-progress-fill  { height: 5px; background: var(--lime); border-radius: 3px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+
+/* Steps */
+.steps-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.step-nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; transition: all 0.2s; opacity: 1; }
+.step-nav-item.active { background: rgba(255,255,255,0.1); }
+.step-nav-item.done  .snav-dot { background: var(--lime); border-color: var(--lime); }
+.step-nav-item.done  .snav-dot::after { content: '✓'; font-size: 10px; color: var(--green-dk); }
+.step-nav-item.active .snav-dot { border-color: var(--lime); background: transparent; }
+.step-nav-item.active .snav-dot::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--lime); display: block; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.snav-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.3); background: transparent; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: #fff; flex-shrink: 0; position: relative; transition: all 0.3s; }
+.snav-title { font-size: 12px; font-weight: 600; color: #fff; line-height: 1.3; }
+.snav-sub   { font-size: 10px; color: rgba(255,255,255,0.55); margin-top: 1px; }
+.step-nav-item.active .snav-sub { color: rgba(255,255,255,0.8); }
+
+.sidebar-footer { padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.12); font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+.sidebar-footer strong { color: rgba(255,255,255,0.75); display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.sidebar-footer a { color: var(--lime); text-decoration: none; }
+
+/* ══ MAIN ══ */
+.main { display: flex; flex-direction: column; min-height: 100vh; }
+.screen { display: none; flex: 1; flex-direction: column; justify-content: center; padding: 60px 80px; max-width: 760px; width: 100%; animation: screenIn 0.4s cubic-bezier(.4,0,.2,1) both; }
+.screen.active { display: flex; }
+@keyframes screenIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+.q-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--lime); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+.q-tag::before { content: ''; width: 16px; height: 2px; background: var(--lime); border-radius: 2px; }
+.q-title { font-family: 'Lora', serif; font-size: 32px; font-weight: 600; color: var(--green-dk); line-height: 1.3; margin-bottom: 10px; }
+.q-title em { font-style: italic; color: var(--lime); }
+.q-sub { font-size: 16px; color: var(--mid); line-height: 1.6; margin-bottom: 36px; max-width: 520px; }
+
+/* Choices */
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+.choice { display: flex; align-items: center; gap: 10px; background: var(--white); border: 2px solid var(--cream-2); border-radius: 14px; padding: 13px 18px; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; transition: all 0.18s; user-select: none; }
+.choice:hover    { border-color: var(--lime); background: var(--green-lt); color: var(--green); }
+.choice.selected { border-color: var(--lime); background: var(--green-lt); color: var(--green); font-weight: 700; }
+.choice-ico   { font-size: 20px; }
+.choice-label { flex: 1; }
+.choice-check { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--cream-3); background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 11px; transition: all 0.15s; flex-shrink: 0; }
+.choice.selected .choice-check { background: var(--lime); border-color: var(--lime); color: #fff; }
+.choice.selected .choice-check::after { content: '✓'; }
+
+.choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 36px; }
+.choice-card { background: var(--white); border: 2px solid var(--cream-2); border-radius: 16px; padding: 18px 20px; cursor: pointer; transition: all 0.2s; user-select: none; }
+.choice-card:hover    { border-color: var(--lime); background: var(--green-lt); transform: translateY(-2px); box-shadow: 0 6px 22px rgba(82,183,136,0.15); }
+.choice-card.selected { border-color: var(--lime); background: var(--green-lt); }
+.choice-card-ico   { font-size: 26px; margin-bottom: 10px; display: block; }
+.choice-card-title { font-family: 'Lora', serif; font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.choice-card.selected .choice-card-title { color: var(--green); }
+.choice-card-desc  { font-size: 12px; color: var(--light); line-height: 1.5; }
+
+/* Inputs */
+.q-input-wrap { margin-bottom: 36px; }
+.q-input { width: 100%; max-width: 480px; background: var(--white); border: 2px solid var(--cream-2); border-radius: 14px; padding: 18px 22px; font-family: 'DM Sans', sans-serif; font-size: 20px; font-weight: 600; color: var(--ink); outline: none; transition: border-color 0.2s; }
+.q-input::placeholder { color: var(--pale); font-weight: 400; }
+.q-input:focus { border-color: var(--lime); }
+.q-input-sub { font-size: 13px; color: var(--light); margin-top: 8px; margin-left: 4px; }
+
+.q-select { width: 100%; max-width: 480px; background: var(--white); border: 2px solid var(--cream-2); border-radius: 14px; padding: 16px 22px; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500; color: var(--ink); outline: none; appearance: none; cursor: pointer; transition: border-color 0.2s; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239A9A9A' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 18px center; }
+.q-select:focus { border-color: var(--lime); }
+
+.q-textarea { width: 100%; max-width: 560px; background: var(--white); border: 2px solid var(--cream-2); border-radius: 14px; padding: 16px 20px; font-family: 'DM Sans', sans-serif; font-size: 15px; color: var(--ink); outline: none; resize: none; line-height: 1.6; transition: border-color 0.2s; }
+.q-textarea:focus { border-color: var(--lime); }
+
+.day-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 36px; }
+.day-pill { width: 52px; height: 52px; border-radius: 12px; background: var(--white); border: 2px solid var(--cream-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--mid); cursor: pointer; transition: all 0.15s; user-select: none; }
+.day-pill:hover    { border-color: var(--green); color: var(--green); }
+.day-pill.selected { background: var(--green); border-color: var(--green); color: #fff; }
+
+.upload-zone { width: 100%; max-width: 480px; border: 2px dashed var(--cream-3); border-radius: 14px; padding: 26px; text-align: center; cursor: pointer; transition: all 0.2s; margin-bottom: 16px; }
+.upload-zone:hover    { border-color: var(--lime); background: var(--green-lt); }
+.upload-zone.has-file { border-color: var(--lime); background: var(--green-lt); border-style: solid; }
+.upload-ico      { font-size: 28px; margin-bottom: 8px; display: block; }
+.upload-label    { font-size: 14px; font-weight: 600; color: var(--mid); }
+.upload-sub      { font-size: 12px; color: var(--light); margin-top: 4px; }
+.upload-filename { font-size: 14px; font-weight: 700; color: var(--green); margin-top: 6px; }
+#cvInput { display: none; }
+
+.input-row  { display: flex; gap: 12px; margin-bottom: 16px; max-width: 560px; }
+.input-col  { flex: 1; }
+.input-label { font-size: 11px; font-weight: 700; color: var(--light); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 8px; display: block; }
+.q-input-sm { width: 100%; background: var(--white); border: 2px solid var(--cream-2); border-radius: 12px; padding: 13px 16px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; color: var(--ink); outline: none; transition: border-color 0.2s; }
+.q-input-sm:focus        { border-color: var(--lime); }
+.q-input-sm::placeholder { color: var(--pale); font-weight: 400; }
+
+/* Boutons */
+.q-nav { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.btn-next { background: var(--lime); color: #fff; border: none; border-radius: 50px; padding: 15px 36px; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 20px rgba(82,183,136,0.38); transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+.btn-next:hover    { background: var(--green); transform: translateY(-2px); }
+.btn-next:disabled { background: var(--pale); box-shadow: none; cursor: not-allowed; transform: none; }
+.btn-back { background: none; border: 2px solid var(--cream-2); border-radius: 50px; padding: 13px 24px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; color: var(--mid); cursor: pointer; transition: all 0.18s; }
+.btn-back:hover { border-color: var(--green); color: var(--green); }
+
+/* Multi-card */
+.choice-card.multi-card { position: relative; }
+.choice-card.multi-card.selected { border-color: var(--lime); background: var(--green-lt); }
+.choice-card.multi-card.selected::after { content: '✓'; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--lime); color: #fff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* Rassurance */
+.reassurance-item { display: flex; align-items: flex-start; gap: 16px; background: var(--white); border: 1.5px solid var(--cream-2); border-radius: 13px; padding: 15px 18px; }
+.reassurance-check { width: 26px; height: 26px; border-radius: 50%; background: var(--lime); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.reassurance-title { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 3px; }
+.reassurance-desc  { font-size: 13px; color: var(--mid); line-height: 1.5; }
+
+/* Matching */
+.screen-matching { align-items: center; text-align: center; justify-content: center; min-height: 100vh; }
+.matching-scene  { position: relative; width: 300px; height: 240px; margin: 0 auto 36px; }
+.matching-brain  { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, var(--green-lt), var(--white)); border: 3px solid var(--green-mid); display: flex; align-items: center; justify-content: center; font-size: 38px; z-index: 10; animation: brainPulse 2.2s ease-in-out infinite; }
+@keyframes brainPulse { 0%,100%{box-shadow:0 0 0 8px rgba(45,106,79,0.08),0 0 0 20px rgba(45,106,79,0.03)} 50%{box-shadow:0 0 0 16px rgba(45,106,79,0.10),0 0 0 36px rgba(45,106,79,0.04)} }
+.matching-bubble { position: absolute; background: var(--white); border: 2px solid var(--cream-2); border-radius: 50px; padding: 6px 12px; font-size: 11px; font-weight: 700; color: var(--mid); white-space: nowrap; opacity: 0; transition: all 0.5s cubic-bezier(.4,0,.2,1); box-shadow: 0 4px 14px rgba(26,26,26,0.07); }
+.matching-bubble.visible { opacity: 1; border-color: var(--green-mid); color: var(--green); background: var(--green-lt); }
+.matching-bubble.fading  { opacity: 0.3; }
+.mb-1{top:10px;left:10px} .mb-2{top:10px;right:10px} .mb-3{top:50%;left:-15px;transform:translateY(-50%)} .mb-4{top:50%;right:-15px;transform:translateY(-50%)} .mb-5{bottom:10px;left:10px} .mb-6{bottom:10px;right:10px}
+.matching-progress-track { width: 260px; height: 5px; background: var(--cream-2); border-radius: 3px; overflow: hidden; margin: 0 auto 26px; }
+.matching-progress-bar   { height: 5px; background: var(--lime); border-radius: 3px; width: 0; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+.matching-title { font-family: 'Lora', serif; font-size: 24px; font-weight: 600; color: var(--green-dk); margin-bottom: 10px; }
+.matching-sub   { font-size: 15px; color: var(--mid); }
+.matching-dots  { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
+.md { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); animation: dotBounce 1.2s infinite ease-in-out; }
+.md:nth-child(2){animation-delay:0.2s} .md:nth-child(3){animation-delay:0.4s}
+@keyframes dotBounce{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+/* Result cards */
+.rm-card { display: flex; align-items: stretch; background: var(--white); border: 2px solid var(--cream-2); border-radius: 18px; overflow: hidden; cursor: pointer; transition: all 0.2s; box-shadow: 0 2px 10px rgba(26,26,26,0.04); }
+.rm-card:hover      { border-color: var(--lime); box-shadow: 0 6px 22px rgba(82,183,136,0.14); transform: translateY(-2px); }
+.rm-card-top        { border-color: var(--green-mid); }
+.rm-card.rm-selected{ border-color: var(--lime); background: var(--green-lt); }
+.rm-card.rm-selected .rm-check { opacity: 1; transform: scale(1); }
+.rm-card-left { flex: 1; display: flex; align-items: flex-start; gap: 14px; padding: 20px 22px; }
+.rm-ico  { font-size: 32px; flex-shrink: 0; margin-top: 2px; }
+.rm-body { flex: 1; }
+.rm-lieu { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; color: var(--mid); background: var(--cream-1); border: 1.5px solid var(--cream-2); border-radius: 20px; padding: 3px 9px; margin-bottom: 6px; }
+.rm-card.rm-selected .rm-lieu { background: rgba(82,183,136,0.12); border-color: var(--green-mid); color: var(--green); }
+.rm-name { font-family: 'Lora', serif; font-size: 17px; font-weight: 600; color: var(--green-dk); margin-bottom: 4px; }
+.rm-card.rm-selected .rm-name { color: var(--green); }
+.rm-desc   { font-size: 13px; color: var(--mid); line-height: 1.5; margin-bottom: 6px; }
+.rm-detail { font-size: 12px; color: var(--light); line-height: 1.5; font-style: italic; }
+.rm-more-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--green); background: none; border: none; cursor: pointer; padding: 6px 0 0; text-decoration: underline; text-underline-offset: 3px; }
+.rm-expand { max-height: 0; overflow: hidden; transition: max-height 0.4s cubic-bezier(.4,0,.2,1), opacity 0.3s; opacity: 0; }
+.rm-expand.open { max-height: 480px; opacity: 1; }
+.rm-expand-inner { padding-top: 14px; margin-top: 10px; border-top: 1.5px solid var(--cream-2); display: flex; flex-direction: column; gap: 12px; }
+.rm-expand-label { font-size: 10px; font-weight: 700; color: var(--light); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 3px; }
+.rm-expand-val   { font-size: 13px; font-weight: 600; color: var(--ink); }
+.rm-expand-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rm-card-right { width: 120px; flex-shrink: 0; background: var(--cream-0); border-left: 1.5px solid var(--cream-2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 18px 14px; }
+.rm-card.rm-selected .rm-card-right { background: rgba(82,183,136,0.07); border-left-color: var(--green-mid); }
+.rm-score-wrap { position: relative; width: 62px; height: 62px; }
+.rm-donut      { width: 62px; height: 62px; transform: rotate(-90deg); }
+.rm-donut-bg   { stroke: var(--cream-2); }
+.rm-donut-fill { stroke: var(--lime); stroke-linecap: round; transition: stroke-dasharray 0.6s ease; }
+.rm-card.rm-selected .rm-donut-fill { stroke: var(--green); }
+.rm-score-pct  { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-family: 'Lora', serif; font-size: 14px; font-weight: 700; color: var(--ink); }
+.rm-score-label{ font-size: 10px; color: var(--light); text-align: center; line-height: 1.3; }
+.rm-tag  { font-size: 10px; font-weight: 700; background: var(--green-lt); color: var(--green); border-radius: 20px; padding: 3px 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+.rm-check{ width: 26px; height: 26px; border-radius: 50%; background: var(--lime); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(0.7); transition: all 0.2s cubic-bezier(.4,0,.2,1); }
+
+/* Confirmation */
+.screen-confirm { align-items: flex-start; padding-top: 80px; }
+.confirm-ico   { font-size: 56px; margin-bottom: 20px; }
+.confirm-title { font-family: 'Lora', serif; font-size: 38px; font-weight: 700; color: var(--green-dk); margin-bottom: 14px; line-height: 1.2; }
+.confirm-title em { color: var(--lime); }
+.confirm-sub   { font-size: 17px; color: var(--mid); line-height: 1.6; margin-bottom: 40px; max-width: 500px; }
+.confirm-steps { display: flex; flex-direction: column; gap: 10px; max-width: 460px; margin-bottom: 40px; }
+.cs-item { display: flex; align-items: flex-start; gap: 14px; background: var(--white); border: 1.5px solid var(--cream-2); border-radius: 13px; padding: 14px 18px; }
+.cs-num  { width: 26px; height: 26px; border-radius: 50%; background: var(--green-lt); border: 2px solid var(--green-mid); font-size: 12px; font-weight: 700; color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+.cs-title{ font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.cs-sub  { font-size: 12px; color: var(--light); }
+
+/* Badge démo */
+.demo-badge {
+  position: fixed; bottom: 20px; right: 20px;
+  background: var(--green-dk); color: #fff;
+  border-radius: 50px; padding: 8px 16px;
+  font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  z-index: 999;
+}
+.demo-badge span { background: var(--lime); color: var(--green-dk); border-radius: 20px; padding: 2px 8px; font-weight: 700; }
+
+@media(max-width:900px){ .tunnel-wrap{grid-template-columns:1fr} .sidebar{display:none} .screen{padding:40px 24px} .choices-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+
+<div class="tunnel-wrap">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">🌿</div>
+    <div class="logo-text">
+      <span class="logo-name">Terre Commune</span>
+      <span class="logo-sub">Espace bénévoles</span>
+    </div>
+  </div>
+
+  <div class="sidebar-progress-wrap">
+    <div class="sidebar-progress-label">Avancement <span id="progressPct">0%</span></div>
+    <div class="sidebar-progress-track"><div class="sidebar-progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="steps-nav" id="stepsNav"></div>
+
+  <div class="sidebar-footer">
+    <strong>Une question ?</strong>
+    <a href="#">contact@terrecommune.fr</a><br>
+    ou votre antenne locale
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- S0 — ACCUEIL -->
+<div class="screen active" id="s0" style="justify-content:center;">
+  <div style="font-size:56px;margin-bottom:24px;">🌿</div>
+  <div class="q-tag">Bienvenue</div>
+  <h1 class="q-title">Ensemble, protégeons<br>ce qui nous <em>appartient à tous.</em></h1>
+  <p class="q-sub">Terre Commune est une association nationale de protection de l'environnement et de la biodiversité. Nos 4 000 bénévoles agissent partout en France pour un avenir plus durable.</p>
+  <p class="q-sub" style="font-size:14px;color:var(--light);margin-bottom:0;">5 minutes · Aucun engagement à ce stade</p>
+  <div class="q-nav" style="margin-top:28px;"><button class="btn-next" onclick="goTo(1)">Commencer →</button></div>
+</div>
+
+<!-- S1 — PRÉNOM -->
+<div class="screen" id="s1">
+  <div class="q-tag">Étape 1 · Identité</div>
+  <h2 class="q-title">Pour commencer —<br>comment vous <em>appelez-vous ?</em></h2>
+  <p class="q-sub">Nous aimons nous adresser à chaque bénévole personnellement.</p>
+  <div class="q-input-wrap">
+    <input type="text" id="inputPrenom" class="q-input" placeholder="Votre prénom…" oninput="updatePrenom()" onkeydown="if(event.key==='Enter')goTo(2)">
+    <div class="q-input-sub">Appuyez sur Entrée pour continuer</div>
+  </div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(0)">← Retour</button>
+    <button class="btn-next" id="btnS1" onclick="goTo(2)" disabled>Continuer →</button>
+  </div>
+</div>
+
+<!-- S2 — MOTIVATION -->
+<div class="screen" id="s2">
+  <div class="q-tag">Étape 2 · Motivation</div>
+  <h2 class="q-title" id="s2Title">Qu'est-ce qui vous amène<br>à vous <em>engager ?</em></h2>
+  <p class="q-sub">Pas de bonne ou mauvaise réponse — cela nous aide à trouver la mission qui vous correspond.</p>
+  <div class="choices" id="choicesMotiv">
+    <div class="choice" onclick="selectChoice(this,'motiv')" data-val="biodiversite"><span class="choice-ico">🦋</span><span class="choice-label">Protéger la biodiversité et les espèces menacées</span><span class="choice-check"></span></div>
+    <div class="choice" onclick="selectChoice(this,'motiv')" data-val="terrain"><span class="choice-ico">🌳</span><span class="choice-label">Agir concrètement sur le terrain</span><span class="choice-check"></span></div>
+    <div class="choice" onclick="selectChoice(this,'motiv')" data-val="sensibiliser"><span class="choice-ico">📢</span><span class="choice-label">Sensibiliser et éduquer à l'environnement</span><span class="choice-check"></span></div>
+    <div class="choice" onclick="selectChoice(this,'motiv')" data-val="competence"><span class="choice-ico">🔬</span><span class="choice-label">Apporter mes compétences à une cause utile</span><span class="choice-check"></span></div>
+    <div class="choice" onclick="selectChoice(this,'motiv')" data-val="communaute"><span class="choice-ico">🤝</span><span class="choice-label">Rejoindre une communauté engagée</span><span class="choice-check"></span></div>
+  </div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(1)">← Retour</button>
+    <button class="btn-next" id="btnS2" onclick="goTo(3)" disabled>Continuer →</button>
+  </div>
+</div>
+
+<!-- S3 — FRÉQUENCE -->
+<div class="screen" id="s3">
+  <div class="q-tag">Étape 3 · Disponibilités</div>
+  <h2 class="q-title">À quelle <em>fréquence</em><br>souhaitez-vous vous engager ?</h2>
+  <p class="q-sub">Votre engagement s'adapte entièrement à votre rythme de vie.</p>
+  <div class="choices-grid" id="choicesFreq">
+    <div class="choice-card" onclick="selectChoiceCard(this,'freq')" data-val="hebdo"><span class="choice-card-ico">🔁</span><div class="choice-card-title">Chaque semaine</div><div class="choice-card-desc">Un rendez-vous régulier avec la nature</div></div>
+    <div class="choice-card" onclick="selectChoiceCard(this,'freq')" data-val="2mois"><span class="choice-card-ico">📅</span><div class="choice-card-title">Quelques fois par mois</div><div class="choice-card-desc">Un engagement soutenu et raisonnable</div></div>
+    <div class="choice-card" onclick="selectChoiceCard(this,'freq')" data-val="ponct"><span class="choice-card-ico">⚡</span><div class="choice-card-title">Ponctuel</div><div class="choice-card-desc">Chantiers, événements, actions spécifiques</div></div>
+    <div class="choice-card" onclick="selectChoiceCard(this,'freq')" data-val="vacances"><span class="choice-card-ico">☀️</span><div class="choice-card-title">Pendant mes vacances</div><div class="choice-card-desc">Chantiers nature, expéditions, camps</div></div>
+  </div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(2)">← Retour</button>
+    <button class="btn-next" id="btnS3" onclick="goTo(4)" disabled>Continuer →</button>
+  </div>
+</div>
+
+<!-- S4 — MODE + JOURS -->
+<div class="screen" id="s4">
+  <div class="q-tag">Étape 4 · Organisation</div>
+  <h2 class="q-title">Comment souhaitez-vous<br><em>intervenir ?</em></h2>
+  <p class="q-sub">Et quels jours vous conviennent le mieux ?</p>
+  <div class="choices" style="margin-bottom:24px;" id="choicesMode">
+    <div class="choice" onclick="selectChoice(this,'mode')" data-val="terrain"><span class="choice-ico">🌳</span><span class="choice-label">Sur le terrain (nature, forêts, zones humides)</span><span class="choice-check"></span></div>
+    <div class="choice" onclick="selectChoice(this,'mode')" data-val="distance"><span class="choice-ico">💻</span><span class="choice-label">À distance (communication, admin, recherche)</span><span class="choice-check"></span></div>
+    <div class="choice" onclick="selectChoice(this,'mode')" data-val="les2"><span class="choice-ico">🔀</span><span class="choice-label">Les deux, je suis flexible</span><span class="choice-check"></span></div>
+  </div>
+  <p style="font-size:12px;font-weight:700;color:var(--light);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px;">Jours disponibles</p>
+  <div class="day-pills">
+    <div class="day-pill" onclick="toggleDay(this)" data-val="Lun">Lun</div>
+    <div class="day-pill" onclick="toggleDay(this)" data-val="Mar">Mar</div>
+    <div class="day-pill" onclick="toggleDay(this)" data-val="Mer">Mer</div>
+    <div class="day-pill" onclick="toggleDay(this)" data-val="Jeu">Jeu</div>
+    <div class="day-pill" onclick="toggleDay(this)" data-val="Ven">Ven</div>
+    <div class="day-pill" onclick="toggleDay(this)" data-val="Sam">Sam</div>
+    <div class="day-pill" onclick="toggleDay(this)" data-val="Dim">Dim</div>
+  </div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(3)">← Retour</button>
+    <button class="btn-next" id="btnS4" onclick="goTo(5)" disabled>Continuer →</button>
+  </div>
+</div>
+
+<!-- S5 — ZONE -->
+<div class="screen" id="s5">
+  <div class="q-tag">Étape 5 · Localisation</div>
+  <h2 class="q-title">Dans quelle <em>région</em><br>souhaitez-vous agir ?</h2>
+  <p class="q-sub">Terre Commune est présente dans 12 régions. Choisissez la plus proche de chez vous.</p>
+  <div class="q-input-wrap">
+    <select id="inputZone" class="q-select" onchange="selectZone(this.value)">
+      <option value="">— Choisissez votre région —</option>
+      <option>Île-de-France</option>
+      <option>Auvergne-Rhône-Alpes</option>
+      <option>Occitanie</option>
+      <option>Provence-Alpes-Côte d'Azur</option>
+      <option>Nouvelle-Aquitaine</option>
+      <option>Bretagne & Pays de la Loire</option>
+      <option>Grand Est</option>
+      <option>Hauts-de-France</option>
+      <option>Normandie</option>
+      <option>Bourgogne-Franche-Comté</option>
+      <option>Centre-Val de Loire</option>
+      <option>Outre-mer</option>
+    </select>
+  </div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(4)">← Retour</button>
+    <button class="btn-next" id="btnS5" onclick="goTo(6)" disabled>Continuer →</button>
+  </div>
+</div>
+
+<!-- S6 — COMPÉTENCES -->
+<div class="screen" id="s6">
+  <div class="q-tag">Étape 6 · Compétences</div>
+  <h2 class="q-title">Qu'est-ce que vous<br>pouvez <em>apporter ?</em></h2>
+  <p class="q-sub">Sélectionnez une ou plusieurs compétences.</p>
+  <div class="choices" id="choicesComp">
+    <div class="choice multi" onclick="toggleMulti(this,'comp')" data-val="Terrain"><span class="choice-ico">🥾</span><span class="choice-label">Travaux de terrain & chantiers nature</span><span class="choice-check"></span></div>
+    <div class="choice multi" onclick="toggleMulti(this,'comp')" data-val="Science"><span class="choice-ico">🔬</span><span class="choice-label">Sciences naturelles & botanique</span><span class="choice-check"></span></div>
+    <div class="choice multi" onclick="toggleMulti(this,'comp')" data-val="Education"><span class="choice-ico">🎓</span><span class="choice-label">Éducation à l'environnement</span><span class="choice-check"></span></div>
+    <div class="choice multi" onclick="toggleMulti(this,'comp')" data-val="Communication"><span class="choice-ico">📣</span><span class="choice-label">Communication & réseaux sociaux</span><span class="choice-check"></span></div>
+    <div class="choice multi" onclick="toggleMulti(this,'comp')" data-val="Photographie"><span class="choice-ico">📷</span><span class="choice-label">Photographie & vidéo</span><span class="choice-check"></span></div>
+    <div class="choice multi" onclick="toggleMulti(this,'comp')" data-val="Juridique"><span class="choice-ico">⚖️</span><span class="choice-label">Droit de l'environnement & plaidoyer</span><span class="choice-check"></span></div>
+    <div class="choice multi" onclick="toggleMulti(this,'comp')" data-val="Numérique"><span class="choice-ico">💻</span><span class="choice-label">Informatique & data</span><span class="choice-check"></span></div>
+    <div class="choice multi" onclick="toggleMulti(this,'comp')" data-val="Administratif"><span class="choice-ico">📋</span><span class="choice-label">Gestion & administration</span><span class="choice-check"></span></div>
+  </div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(5)">← Retour</button>
+    <button class="btn-next" id="btnS6" onclick="goTo(7)" disabled>Continuer →</button>
+  </div>
+</div>
+
+<!-- S7 — TYPE DE MISSION -->
+<div class="screen" id="s7">
+  <div class="q-tag">Étape 7 · Type de mission</div>
+  <h2 class="q-title">Quel type de mission<br>vous <em>attire ?</em></h2>
+  <p class="q-sub">Plusieurs choix possibles. Votre mission peut évoluer avec votre engagement.</p>
+  <div class="choices-grid" style="grid-template-columns:1fr 1fr;margin-bottom:36px;">
+    <div class="choice-card multi-card" onclick="toggleMission(this)" data-val="chantier"><span class="choice-card-ico">🌳</span><div class="choice-card-title">Chantier nature</div><div class="choice-card-desc">Restauration de milieux, plantation, entretien</div></div>
+    <div class="choice-card multi-card" onclick="toggleMission(this)" data-val="observation"><span class="choice-card-ico">🦋</span><div class="choice-card-title">Observation & inventaire</div><div class="choice-card-desc">Suivi de la faune et flore, sciences participatives</div></div>
+    <div class="choice-card multi-card" onclick="toggleMission(this)" data-val="sensibilisation"><span class="choice-card-ico">🎓</span><div class="choice-card-title">Sensibilisation & éducation</div><div class="choice-card-desc">Ateliers scolaires, stands, visites nature</div></div>
+    <div class="choice-card multi-card" onclick="toggleMission(this)" data-val="communication"><span class="choice-card-ico">📣</span><div class="choice-card-title">Communication & plaidoyer</div><div class="choice-card-desc">Campagnes, réseaux sociaux, relations presse</div></div>
+    <div class="choice-card multi-card" onclick="toggleMission(this)" data-val="nettoyage"><span class="choice-card-ico">🧹</span><div class="choice-card-title">Nettoyage & ramassage</div><div class="choice-card-desc">Collectes de déchets, opérations coup de propre</div></div>
+    <div class="choice-card multi-card" onclick="toggleMission(this)" data-val="support"><span class="choice-card-ico">📋</span><div class="choice-card-title">Mission support</div><div class="choice-card-desc">Admin, finance, RH, informatique</div></div>
+  </div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(6)">← Retour</button>
+    <button class="btn-next" id="btnS7" onclick="goTo(8)" disabled>Continuer →</button>
+  </div>
+</div>
+
+<!-- S8 — RASSURANCE -->
+<div class="screen" id="s8">
+  <div class="q-tag">Avant de continuer</div>
+  <h2 class="q-title">Votre engagement,<br>à votre <em>rythme.</em> 🌿</h2>
+  <p class="q-sub">Quelques points importants avant de finaliser votre candidature.</p>
+  <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:36px;">
+    <div class="reassurance-item"><div class="reassurance-check">✓</div><div><div class="reassurance-title">Engagement libre et modulable</div><div class="reassurance-desc">Vous définissez votre rythme. Quelques heures par mois ou davantage — tout est possible et évolutif.</div></div></div>
+    <div class="reassurance-item"><div class="reassurance-check">✓</div><div><div class="reassurance-title">Formation et accompagnement</div><div class="reassurance-desc">Chaque nouveau bénévole est accueilli et formé par un référent local. Vous ne serez jamais seul·e.</div></div></div>
+    <div class="reassurance-item"><div class="reassurance-check">✓</div><div><div class="reassurance-title">Couvert par notre assurance</div><div class="reassurance-desc">Votre responsabilité civile est couverte pendant toutes vos missions Terre Commune.</div></div></div>
+    <div class="reassurance-item"><div class="reassurance-check">✓</div><div><div class="reassurance-title">Une communauté passionnée</div><div class="reassurance-desc">Vous rejoignez 4 000 bénévoles qui partagent la même conviction : la nature a besoin de nous.</div></div></div>
+    <div class="reassurance-item"><div class="reassurance-check">✓</div><div><div class="reassurance-title">Vous pouvez arrêter à tout moment</div><div class="reassurance-desc">Aucun engagement contractuel. Un simple message à votre référent suffit.</div></div></div>
+  </div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(7)">← Retour</button>
+    <button class="btn-next" onclick="goTo(9)">J'ai compris, continuer →</button>
+  </div>
+</div>
+
+<!-- S9 — PROFIL -->
+<div class="screen" id="s9">
+  <div class="q-tag">Étape 8 · Votre profil</div>
+  <h2 class="q-title">Quelques informations<br><em>sur vous</em></h2>
+  <p class="q-sub">Pour finaliser votre candidature et vous contacter rapidement.</p>
+  <div class="input-row">
+    <div class="input-col"><label class="input-label">Tranche d'âge</label>
+      <select id="inputAge" class="q-input-sm" onchange="checkS9()"><option value="">—</option><option>15–25 ans</option><option>26–40 ans</option><option>41–60 ans</option><option>60 ans et +</option></select></div>
+    <div class="input-col"><label class="input-label">Expérience bénévole</label>
+      <select id="inputExp" class="q-input-sm" onchange="checkS9()"><option value="">—</option><option value="oui">Oui, j'ai déjà été bénévole</option><option value="non">Non, c'est une première</option></select></div>
+  </div>
+  <div class="input-row">
+    <div class="input-col"><label class="input-label">Email</label><input type="email" id="inputEmail" class="q-input-sm" placeholder="votre@email.fr" oninput="checkS9()"></div>
+    <div class="input-col"><label class="input-label">Téléphone</label><input type="tel" id="inputTel" class="q-input-sm" placeholder="06 XX XX XX XX" oninput="checkS9()"></div>
+  </div>
+  <div style="margin-bottom:16px;">
+    <label class="input-label">Un mot sur vous <span style="font-weight:400;text-transform:none;letter-spacing:0;">(facultatif)</span></label>
+    <textarea id="inputMot" class="q-textarea" rows="3" placeholder="Ce qui vous a amené ici, votre rapport à la nature, vos envies…"></textarea>
+  </div>
+  <div class="upload-zone" id="uploadZone" onclick="document.getElementById('cvInput').click()">
+    <span class="upload-ico">📎</span>
+    <div class="upload-label">Joindre votre CV <span style="font-weight:400;color:var(--light)">(facultatif)</span></div>
+    <div class="upload-sub">PDF, Word · max 5 Mo</div>
+    <div class="upload-filename" id="uploadFilename"></div>
+  </div>
+  <input type="file" id="cvInput" accept=".pdf,.doc,.docx" onchange="handleFile(this)">
+  <div class="q-nav" style="margin-top:20px;">
+    <button class="btn-back" onclick="goTo(8)">← Retour</button>
+    <button class="btn-next" id="btnS9" onclick="goTo(10)" disabled>Trouver ma mission →</button>
+  </div>
+</div>
+
+<!-- S10 — MATCHING -->
+<div class="screen screen-matching" id="s10">
+  <div class="matching-scene">
+    <div class="matching-brain">🌿</div>
+    <div class="matching-bubble mb-1" id="mb1"></div><div class="matching-bubble mb-2" id="mb2"></div>
+    <div class="matching-bubble mb-3" id="mb3"></div><div class="matching-bubble mb-4" id="mb4"></div>
+    <div class="matching-bubble mb-5" id="mb5"></div><div class="matching-bubble mb-6" id="mb6"></div>
+  </div>
+  <div class="matching-progress-track"><div class="matching-progress-bar" id="matchingBar"></div></div>
+  <h2 class="matching-title" id="matchingTitle">Lecture de votre profil<span class="matching-dots"><span class="md"></span><span class="md"></span><span class="md"></span></span></h2>
+  <p class="matching-sub" id="matchingSub">Nous cherchons les missions qui vous correspondent</p>
+</div>
+
+<!-- S11 — RÉSULTATS -->
+<div class="screen" id="s11">
+  <div class="q-tag">Vos missions compatibles</div>
+  <h2 class="q-title" id="s11Title">Voici les missions<br>qui vous <em>correspondent</em></h2>
+  <p class="q-sub">Sélectionnez une ou plusieurs missions. Votre référent local affinera avec vous lors du premier contact.</p>
+  <div id="resultMissionsGrid" style="display:flex;flex-direction:column;gap:12px;margin-bottom:32px;"></div>
+  <div class="q-nav">
+    <button class="btn-back" onclick="goTo(9)">← Modifier mon profil</button>
+    <button class="btn-next" id="btnConfirm" onclick="goTo(12)" disabled>Confirmer et envoyer →</button>
+  </div>
+</div>
+
+<!-- S12 — CONFIRMATION -->
+<div class="screen screen-confirm" id="s12">
+  <div class="confirm-ico">🌿</div>
+  <h2 class="confirm-title" id="confirmTitle"><em>Merci !</em></h2>
+  <p class="confirm-sub" id="confirmSub">Votre profil a bien été transmis à votre antenne Terre Commune. Un email de confirmation vient de vous être envoyé.</p>
+  <div class="confirm-steps">
+    <div class="cs-item"><div class="cs-num">1</div><div class="cs-body"><div class="cs-title">Votre dossier est examiné</div><div class="cs-sub">Votre référent local revient vers vous sous 48h.</div></div></div>
+    <div class="cs-item"><div class="cs-num">2</div><div class="cs-body"><div class="cs-title">Un appel de bienvenue</div><div class="cs-sub">Un bénévole expérimenté vous contacte pour un premier échange.</div></div></div>
+    <div class="cs-item"><div class="cs-num">3</div><div class="cs-body"><div class="cs-title">Votre première action</div><div class="cs-sub">Vous participez à une action terrain ou une réunion d'accueil dans votre région.</div></div></div>
+  </div>
+  <button class="btn-next" onclick="goTo(0)">Recommencer la démo 🌿</button>
+</div>
+
+</main>
+</div>
+
+<!-- Badge démo -->
+<div class="demo-badge">🎨 Démo <span>Style Sidebar</span></div>
+
+<script>
+const STATE = { prenom:'', motiv:'', freq:'', mode:'', jours:[], zone:'', comp:[], age:'', exp:'', email:'', tel:'', mot:'', cv:null };
+
+const STEPS = [
+  {id:0,title:'Accueil',sub:'Bienvenue'},
+  {id:1,title:'Votre prénom',sub:'Identité'},
+  {id:2,title:'Motivation',sub:'Ce qui vous anime'},
+  {id:3,title:'Fréquence',sub:'Disponibilités'},
+  {id:4,title:'Mode & jours',sub:'Organisation'},
+  {id:5,title:'Région',sub:'Votre territoire'},
+  {id:6,title:'Compétences',sub:'Ce que vous apportez'},
+  {id:7,title:'Type de mission',sub:'Votre engagement'},
+  {id:8,title:'Cadre & garanties',sub:'Avant de continuer'},
+  {id:9,title:'Profil & contact',sub:'Coordonnées'},
+  {id:10,title:'Matching…',sub:'Analyse en cours'},
+  {id:11,title:'Votre mission',sub:'Résultats'},
+  {id:12,title:'Confirmé !',sub:'C\'est parti 🌿'},
+];
+
+const MISSIONS = [
+  { ico:'🌳', name:'Chantier nature', desc:'Restauration de milieux naturels, plantation d\'espèces locales, entretien de zones humides.', detail:'Sur le terrain avec l\'équipe locale — vous participez à des actions concrètes et mesurables pour la biodiversité.', taches:['Plantation et entretien d\'espèces locales','Restauration de haies et zones humides','Lutte contre les espèces invasives','Chantiers bois et entretien de sentiers'], profil:'Aucune compétence spécifique requise. Appétence pour le travail en plein air et en équipe. Bonne condition physique.', freq:['hebdo','2mois','ponct','vacances'], mode:['terrain','les2'], motiv:['biodiversite','terrain'], comp:['Terrain'], lieu:'Votre région', engagement:'1 chantier / mois', public:'Tous publics', tag:'Terrain' },
+  { ico:'🦋', name:'Observation & inventaire', desc:'Suivi de la faune et de la flore locale dans le cadre de programmes de sciences participatives.', detail:'Vous contribuez à la connaissance scientifique de la biodiversité en participant à des protocoles d\'observation standardisés.', taches:['Recensement d\'espèces (oiseaux, insectes, flore)','Saisie de données sur les plateformes nationales','Participation aux atlas de biodiversité','Encadrement de sorties découverte'], profil:'Intérêt pour la nature et les sciences naturelles. Formation naturaliste de base fournie. Patience et sens de l\'observation.', freq:['hebdo','2mois','ponct'], mode:['terrain','les2'], motiv:['biodiversite','competence'], comp:['Science','Terrain'], lieu:'Milieux naturels locaux', engagement:'Sorties régulières', public:'Naturalistes & curieux', tag:'Sciences' },
+  { ico:'🎓', name:'Éducation à l\'environnement', desc:'Animation d\'ateliers de sensibilisation dans les écoles, centres de loisirs et lors d\'événements publics.', detail:'Vous transmettez l\'amour de la nature aux plus jeunes et au grand public à travers des interventions pédagogiques.', taches:['Animations en milieu scolaire (maternelle au lycée)','Stands sensibilisation lors d\'événements','Visites guidées en milieu naturel','Création d\'outils pédagogiques'], profil:'Aisance à l\'oral et goût pour la transmission. Expérience en animation appréciée. Formation pédagogique Terre Commune fournie.', freq:['2mois','ponct'], mode:['terrain','distance','les2'], motiv:['sensibiliser','communaute'], comp:['Education'], lieu:'Écoles & espaces publics', engagement:'2-4h / intervention', public:'Enfants & grand public', tag:'Éducation' },
+  { ico:'📣', name:'Communication & plaidoyer', desc:'Développer la visibilité de Terre Commune et porter nos messages auprès du grand public et des décideurs.', detail:'Vous contribuez à la stratégie de communication locale et nationale pour maximiser l\'impact de nos actions.', taches:['Animation des réseaux sociaux','Rédaction d\'articles et communiqués','Relations avec les médias locaux','Participation aux actions de plaidoyer'], profil:'Expérience en communication, journalisme ou marketing. Maîtrise des réseaux sociaux. Capacité rédactionnelle.', freq:['hebdo','2mois','ponct'], mode:['distance','les2'], motiv:['sensibiliser','competence'], comp:['Communication'], lieu:'Distance & antenne locale', engagement:'Quelques heures / semaine', public:'Grand public & médias', tag:'Communication' },
+  { ico:'🧹', name:'Collecte & nettoyage', desc:'Organisation et animation d\'opérations de nettoyage des espaces naturels et urbains.', detail:'Des actions visibles et mobilisatrices qui nettoient l\'environnement tout en sensibilisant le grand public.', taches:['Organisation des collectes de déchets','Animation sur le terrain','Tri et pesée des déchets collectés','Communication autour des résultats'], profil:'Dynamisme et sens de l\'organisation. Permis B apprécié. Aucune compétence technique requise.', freq:['ponct','2mois'], mode:['terrain'], motiv:['terrain','communaute'], comp:['Terrain'], lieu:'Espaces naturels & urbains', engagement:'Actions ponctuelles', public:'Bénévoles & grand public', tag:'Action' },
+  { ico:'📋', name:'Mission support', desc:'Soutenir le fonctionnement de l\'association par des missions administratives, financières ou RH.', detail:'Derrière chaque action terrain, une équipe support assure la bonne marche de l\'association.', taches:['Gestion administrative et financière','Accueil et coordination des bénévoles','Informatique et gestion de données','Communication interne'], profil:'Compétences organisationnelles ou techniques bienvenues. Maîtrise des outils bureautiques.', freq:['hebdo','2mois'], mode:['distance','les2'], motiv:['competence','communaute'], comp:['Administratif','Numérique'], lieu:'Antenne locale / distance', engagement:'Quelques heures / semaine', public:'Équipe Terre Commune', tag:'Support' },
+];
+
+let currentScreen = 0;
+
+function goTo(n) {
+  if(n===10){startMatching();return;}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s'+n).classList.add('active');
+  currentScreen=n; updateSidebar(n); window.scrollTo(0,0);
+  if(n===11) buildResult();
+  if(n===12) buildConfirm();
+  if(n===2 && STATE.prenom) document.getElementById('s2Title').innerHTML=`${STATE.prenom}, qu'est-ce qui vous amène<br>à vous <em>engager ?</em>`;
+}
+
+function updateSidebar(active) {
+  const nav=document.getElementById('stepsNav');
+  const total=STEPS.length-1;
+  const pct=active===0?0:Math.round((active/total)*100);
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressPct').textContent=pct+'%';
+  nav.innerHTML=STEPS.filter(s=>s.id>0).map(s=>{
+    let cls=s.id<active?'done':s.id===active?'active':'';
+    return `<div class="step-nav-item ${cls}">
+      <div class="snav-dot">${cls==='done'?'':(cls==='active'?'':s.id)}</div>
+      <div><div class="snav-title">${s.title}</div><div class="snav-sub">${s.sub}</div></div>
+    </div>`;
+  }).join('');
+}
+
+function selectChoice(el,key){
+  el.parentElement.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected'); STATE[key]=el.dataset.val;
+  const btnMap={motiv:'btnS2',mode:'btnS4'};
+  if(btnMap[key]){const b=document.getElementById(btnMap[key]);if(b)b.disabled=false;}
+  if(key==='mode') checkS4();
+}
+function selectChoiceCard(el,key){
+  el.parentElement.querySelectorAll('.choice-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected'); STATE[key]=el.dataset.val;
+  if(key==='freq') document.getElementById('btnS3').disabled=false;
+}
+function selectZone(v){STATE.zone=v; document.getElementById('btnS5').disabled=!v;}
+const selectedMissions=[];
+function toggleMission(el){
+  el.classList.toggle('selected'); const val=el.dataset.val, idx=selectedMissions.indexOf(val);
+  if(el.classList.contains('selected')){if(idx===-1)selectedMissions.push(val);}
+  else{if(idx>-1)selectedMissions.splice(idx,1);}
+  document.getElementById('btnS7').disabled=selectedMissions.length===0;
+}
+function toggleMulti(el,key){
+  el.classList.toggle('selected'); const val=el.dataset.val;
+  if(el.classList.contains('selected')){if(!STATE[key].includes(val))STATE[key].push(val);}
+  else{STATE[key]=STATE[key].filter(v=>v!==val);}
+  document.getElementById('btnS6').disabled=STATE.comp.length===0;
+}
+function toggleDay(el){
+  el.classList.toggle('selected'); const val=el.dataset.val;
+  if(el.classList.contains('selected')){if(!STATE.jours.includes(val))STATE.jours.push(val);}
+  else{STATE.jours=STATE.jours.filter(v=>v!==val);}
+  checkS4();
+}
+function checkS4(){document.getElementById('btnS4').disabled=!(STATE.mode&&STATE.jours.length>0);}
+function updatePrenom(){const v=document.getElementById('inputPrenom').value.trim();STATE.prenom=v;document.getElementById('btnS1').disabled=v.length<2;}
+function checkS9(){
+  const age=document.getElementById('inputAge').value,exp=document.getElementById('inputExp').value;
+  const email=document.getElementById('inputEmail').value.trim(),tel=document.getElementById('inputTel').value.trim();
+  STATE.age=age;STATE.exp=exp;STATE.email=email;STATE.tel=tel;
+  document.getElementById('btnS9').disabled=!(age&&exp&&email&&tel);
+}
+function handleFile(input){
+  if(input.files.length>0){STATE.cv=input.files[0].name;document.getElementById('uploadZone').classList.add('has-file');document.getElementById('uploadFilename').textContent='📄 '+STATE.cv;}
+}
+function startMatching(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s10').classList.add('active');
+  currentScreen=10;updateSidebar(10);window.scrollTo(0,0);
+  const freqLabel={hebdo:'Chaque semaine','2mois':'Quelques fois/mois',ponct:'Ponctuel',vacances:'Vacances'};
+  const modeLabel={terrain:'Sur le terrain',distance:'À distance',les2:'Flexible'};
+  const keywords=[STATE.prenom||'Bénévole',freqLabel[STATE.freq]||'Disponibilités',STATE.zone||'Région',modeLabel[STATE.mode]||'Mode',STATE.comp[0]||'Compétences','Biodiversité'];
+  const phrases=['Lecture de votre profil','Analyse de vos compétences','Exploration des missions locales','Calcul de compatibilité','Sélection de vos missions'];
+  const bubbleIds=['mb1','mb2','mb3','mb4','mb5','mb6'];
+  const bar=document.getElementById('matchingBar'),title=document.getElementById('matchingTitle'),sub=document.getElementById('matchingSub');
+  const dotHtml='<span class="matching-dots"><span class="md"></span><span class="md"></span><span class="md"></span></span>';
+  bubbleIds.forEach((id,i)=>{const el=document.getElementById(id);el.textContent=keywords[i]||'';setTimeout(()=>el.classList.add('visible'),300+i*360);});
+  const total=4000;
+  phrases.forEach((p,i)=>setTimeout(()=>{title.innerHTML=p+dotHtml;bar.style.width=((i+1)/phrases.length*85)+'%';},i*(total/phrases.length)));
+  setTimeout(()=>{bubbleIds.forEach(id=>document.getElementById(id).classList.add('fading'));bar.style.width='100%';title.innerHTML='Missions trouvées ! 🌿';sub.textContent='Voici vos résultats personnalisés';setTimeout(()=>goTo(11),800);},total+200);
+}
+const selectedResultMissions=[];
+function scoreMission(m){
+  let score=0,max=0;
+  max+=3;if(m.motiv.includes(STATE.motiv))score+=3;
+  m.comp.forEach(c=>{max+=2;if(STATE.comp.includes(c))score+=2;});
+  max+=2;if(m.freq.includes(STATE.freq))score+=2;
+  max+=2;if(m.mode.includes(STATE.mode))score+=2;
+  return Math.min(100,Math.round((score/max)*100));
+}
+function toggleResultMission(card,name){
+  card.classList.toggle('rm-selected'); const idx=selectedResultMissions.indexOf(name);
+  if(card.classList.contains('rm-selected')){if(idx===-1)selectedResultMissions.push(name);}
+  else{if(idx>-1)selectedResultMissions.splice(idx,1);}
+  document.getElementById('btnConfirm').disabled=selectedResultMissions.length===0;
+}
+function buildResult(){
+  if(STATE.prenom)document.getElementById('s11Title').innerHTML=`${STATE.prenom}, voici les missions<br>qui vous <em>correspondent</em>`;
+  const scored=MISSIONS.map(m=>({...m,pct:scoreMission(m)})).sort((a,b)=>b.pct-a.pct).slice(0,4);
+  const modeLabel2={terrain:'Sur le terrain',distance:'À distance',les2:'Flexible'};
+  const freqLabel2={hebdo:'Chaque semaine','2mois':'Quelques fois/mois',ponct:'Ponctuel',vacances:'Vacances'};
+  const grid=document.getElementById('resultMissionsGrid');
+  grid.innerHTML=scored.map((m,i)=>{
+    const uid='rm_'+i;
+    return `<div class="rm-card ${i===0?'rm-card-top':''}" id="${uid}">
+      <div class="rm-card-left" onclick="toggleResultMission(document.getElementById('${uid}'),'${m.name}')">
+        <div class="rm-ico">${m.ico}</div>
+        <div class="rm-body">
+          <div class="rm-lieu">📍 ${m.lieu}</div>
+          <div class="rm-name">${m.name}</div>
+          <div class="rm-desc">${m.desc}</div>
+          <div class="rm-detail">${m.detail}</div>
+          <button class="rm-more-btn" onclick="event.stopPropagation();toggleExpand('${uid}_exp')">En savoir plus ↓</button>
+          <div class="rm-expand" id="${uid}_exp">
+            <div class="rm-expand-inner">
+              <div><div class="rm-expand-label">Vos missions principales</div>
+                <ul style="margin:6px 0 0 4px;padding-left:14px;font-size:13px;color:var(--ink);line-height:1.7;">${m.taches.map(t=>`<li>${t}</li>`).join('')}</ul>
+              </div>
+              <div><div class="rm-expand-label">Profil recherché</div><div style="font-size:13px;color:var(--mid);line-height:1.6;">${m.profil}</div></div>
+              <div class="rm-expand-grid">
+                <div><div class="rm-expand-label">Engagement</div><div class="rm-expand-val">${m.engagement}</div></div>
+                <div><div class="rm-expand-label">Mode</div><div class="rm-expand-val">${m.mode.map(mo=>modeLabel2[mo]||mo).join(' · ')}</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rm-card-right" onclick="toggleResultMission(document.getElementById('${uid}'),'${m.name}')">
+        <div class="rm-score-wrap">
+          <svg class="rm-donut" viewBox="0 0 36 36">
+            <circle class="rm-donut-bg" cx="18" cy="18" r="15.915" fill="none" stroke-width="3"/>
+            <circle class="rm-donut-fill" cx="18" cy="18" r="15.915" fill="none" stroke-width="3"
+              stroke-dasharray="${m.pct} ${100-m.pct}" stroke-dashoffset="25"/>
+          </svg>
+          <div class="rm-score-pct">${m.pct}%</div>
+        </div>
+        <div class="rm-score-label">de compatibilité</div>
+        <span class="rm-tag">${m.tag}</span>
+        <div class="rm-check">✓</div>
+      </div>
+    </div>`;
+  }).join('');
+  selectedResultMissions.length=0;document.getElementById('btnConfirm').disabled=true;
+}
+function toggleExpand(id){const el=document.getElementById(id),btn=el.previousElementSibling;const isOpen=el.classList.toggle('open');btn.textContent=isOpen?'Réduire ↑':'En savoir plus ↓';}
+function buildConfirm(){
+  if(STATE.prenom){
+    document.getElementById('confirmTitle').innerHTML=`<em>Merci ${STATE.prenom} !</em>`;
+    document.getElementById('confirmSub').textContent=`Votre profil a bien été transmis à votre antenne Terre Commune. Un email de confirmation vient d'être envoyé à ${STATE.email}.`;
+  }
+}
+updateSidebar(0);
+</script>
+</body>
+</html>

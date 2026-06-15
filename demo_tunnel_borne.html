@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Borne Bénévoles — Terre Commune</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:    #2D6A4F;
+  --green-dk: #1B4332;
+  --green-lt: #D8F3DC;
+  --green-mid:#74C69D;
+  --lime:     #52B788;
+  --lime-dk:  #2D9B67;
+  --earth:    #A47148;
+  --cream:    #F8F6F0;
+  --ink:      #1A1A1A;
+  --mid:      #555;
+  --light:    #888;
+  --pale:     #C8C8C0;
+  --white:    #FFFFFF;
+  --bezel:    #161B22;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+html, body { width: 100%; min-height: 100vh; background: #080C10; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; overflow: hidden; }
+
+/* ══ BEZEL TABLETTE PAYSAGE ══ */
+.device-wrap { position: relative; width: min(98vw, 1180px); aspect-ratio: 4/3; }
+.device-bezel {
+  position: absolute; inset: 0; background: var(--bezel);
+  border-radius: 28px; padding: 18px;
+  box-shadow: 0 0 0 2px #252D3A, 0 0 0 4px #080C10, 0 50px 140px rgba(0,0,0,0.9), inset 0 0 40px rgba(0,0,0,0.4);
+  display: flex; align-items: center; justify-content: center;
+}
+.device-bezel::before { content:''; position:absolute; top:9px; left:50%; transform:translateX(-50%); width:8px; height:8px; background:#0D1117; border-radius:50%; border:1.5px solid #252D3A; }
+.device-bezel::after  { content:''; position:absolute; right:-1px; top:50%; transform:translateY(-50%); width:5px; height:56px; background:#252D3A; border-radius:0 4px 4px 0; }
+
+/* ══ ÉCRAN ══ */
+.screen-wrap { width:100%; height:100%; background:var(--green-dk); border-radius:12px; overflow:hidden; display:flex; flex-direction:row; }
+
+/* ══ PANNEAU GAUCHE ══ */
+.panel-left {
+  width:240px; flex-shrink:0;
+  background:linear-gradient(175deg,#1B4332 0%,#0D2218 100%);
+  display:flex; flex-direction:column; align-items:center;
+  padding:28px 18px; position:relative;
+  border-right:1px solid rgba(255,255,255,0.06);
+}
+.panel-left::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 30% 25%,rgba(82,183,136,0.1) 0%,transparent 55%); pointer-events:none; }
+
+.brand-icon { width:62px; height:62px; border-radius:18px; background:linear-gradient(135deg,var(--lime),var(--green)); display:flex; align-items:center; justify-content:center; font-size:30px; margin-bottom:12px; box-shadow:0 8px 28px rgba(82,183,136,0.3); }
+.brand-name { font-family:'Lora',serif; font-size:18px; font-weight:700; color:#fff; text-align:center; margin-bottom:4px; }
+.brand-tag  { font-size:10px; color:rgba(255,255,255,0.4); text-align:center; margin-bottom:22px; }
+.left-sep   { width:36px; height:2px; background:rgba(255,255,255,0.08); border-radius:1px; margin-bottom:22px; }
+
+.steps-dots { display:flex; flex-direction:column; gap:8px; width:100%; }
+.sdot-row   { display:flex; align-items:center; gap:10px; }
+.sdot       { width:26px; height:26px; border-radius:50%; border:2px solid rgba(255,255,255,0.15); background:transparent; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:rgba(255,255,255,0.3); flex-shrink:0; transition:all 0.3s; }
+.sdot-row.done   .sdot { background:var(--lime); border-color:var(--lime); color:var(--green-dk); }
+.sdot-row.active .sdot { border-color:var(--lime); color:var(--lime); font-weight:800; }
+.sdot-label { font-size:11px; color:rgba(255,255,255,0.4); white-space:nowrap; transition:color 0.3s; }
+.sdot-row.done   .sdot-label { color:rgba(255,255,255,0.65); }
+.sdot-row.active .sdot-label { color:#fff; font-weight:700; }
+
+.progress-wrap { margin-top:auto; width:100%; }
+.progress-lbl  { font-size:10px; font-weight:700; color:rgba(255,255,255,0.35); text-transform:uppercase; letter-spacing:0.8px; display:flex; justify-content:space-between; margin-bottom:7px; }
+.progress-lbl span { color:var(--lime); font-size:12px; }
+.progress-track { height:4px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden; }
+.progress-fill  { height:4px; background:var(--lime); border-radius:2px; transition:width 0.5s ease; }
+
+/* ══ PANNEAU DROIT ══ */
+.panel-right { flex:1; background:var(--cream); display:flex; flex-direction:column; overflow:hidden; }
+
+.q-zone { flex:1; display:flex; flex-direction:column; justify-content:center; padding:24px 40px 16px; overflow:hidden; }
+.q-tag  { font-size:11px; font-weight:700; color:var(--lime-dk); text-transform:uppercase; letter-spacing:1.2px; margin-bottom:10px; display:flex; align-items:center; gap:7px; }
+.q-tag::before { content:''; width:18px; height:2px; background:var(--lime); border-radius:1px; }
+.q-title { font-family:'Lora',serif; font-size:clamp(20px,2.4vw,28px); font-weight:700; color:var(--green-dk); line-height:1.25; margin-bottom:6px; }
+.q-title em { font-style:italic; color:var(--lime-dk); }
+.q-sub  { font-size:13px; color:var(--mid); line-height:1.5; margin-bottom:18px; }
+
+/* Choix tactiles */
+.ch-row  { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:10px; }
+.ch-grid { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-bottom:10px; }
+.ch-grid3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; margin-bottom:10px; }
+
+.t-chip { display:flex; align-items:center; gap:9px; background:var(--white); border:2.5px solid #E0E0D8; border-radius:14px; padding:13px 18px; font-size:14px; font-weight:600; color:var(--ink); cursor:pointer; transition:all 0.12s; min-height:52px; touch-action:manipulation; }
+.t-chip:active   { transform:scale(0.96); }
+.t-chip.selected { border-color:var(--lime); background:var(--green-lt); color:var(--green-dk); }
+.t-chip-ico { font-size:20px; }
+
+.t-card { background:var(--white); border:2.5px solid #E0E0D8; border-radius:16px; padding:14px 16px; cursor:pointer; transition:all 0.12s; min-height:80px; touch-action:manipulation; position:relative; }
+.t-card:active   { transform:scale(0.97); }
+.t-card.selected { border-color:var(--lime); background:var(--green-lt); }
+.t-card.selected::after { content:'✓'; position:absolute; top:10px; right:12px; width:22px; height:22px; border-radius:50%; background:var(--lime); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.t-card-ico   { font-size:22px; margin-bottom:4px; }
+.t-card-title { font-size:14px; font-weight:700; color:var(--ink); }
+.t-card.selected .t-card-title { color:var(--green-dk); }
+.t-card-sub   { font-size:11px; color:var(--light); margin-top:1px; }
+
+/* Prénom — affichage + champ caché */
+.prenom-display {
+  background:var(--white); border:2.5px solid #E0E0D8; border-radius:16px;
+  padding:16px 22px; font-size:26px; font-weight:700; color:var(--ink);
+  min-height:64px; display:flex; align-items:center;
+  margin-bottom:10px; letter-spacing:1px; transition:border-color 0.2s;
+}
+.prenom-display.has-text { border-color:var(--lime); }
+.prenom-cursor { display:inline-block; width:2px; height:26px; background:var(--lime); margin-left:3px; vertical-align:middle; animation:blink 1s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.prenom-ph { color:var(--pale); font-weight:400; font-size:20px; }
+
+/* Bloc micro visible */
+.mic-block { display:flex; align-items:center; gap:14px; background:var(--white); border:2.5px solid #E0E0D8; border-radius:16px; padding:14px 20px; cursor:pointer; transition:all 0.2s; touch-action:manipulation; }
+.mic-block:active { transform:scale(0.98); }
+.mic-block.listening { border-color:#E53935; background:#FFF5F5; }
+.mic-icon { width:50px; height:50px; border-radius:50%; background:linear-gradient(135deg,var(--lime),var(--green)); display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; box-shadow:0 4px 14px rgba(82,183,136,0.32); transition:all 0.2s; }
+.mic-block.listening .mic-icon { background:linear-gradient(135deg,#EF5350,#C62828); animation:micRing 1.2s ease-out infinite; }
+@keyframes micRing { 0%{box-shadow:0 0 0 0 rgba(229,57,53,0.5)} 70%{box-shadow:0 0 0 14px rgba(229,57,53,0)} 100%{box-shadow:0 0 0 0 rgba(229,57,53,0)} }
+.mic-text { flex:1; }
+.mic-title { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:2px; }
+.mic-block.listening .mic-title { color:#C62828; }
+.mic-sub   { font-size:12px; color:var(--light); }
+.mic-block.listening .mic-sub { color:#E53935; }
+.mic-waves { display:flex; align-items:center; gap:3px; flex-shrink:0; }
+.mic-wave  { width:3px; background:var(--lime); border-radius:2px; transition:all 0.2s; }
+.mic-wave:nth-child(1){ height:7px; }
+.mic-wave:nth-child(2){ height:14px; }
+.mic-wave:nth-child(3){ height:22px; }
+.mic-wave:nth-child(4){ height:14px; }
+.mic-wave:nth-child(5){ height:7px; }
+.mic-block.listening .mic-wave { background:#E53935; animation:waveA 0.5s ease-in-out infinite alternate; }
+.mic-block.listening .mic-wave:nth-child(2){ animation-delay:0.1s; }
+.mic-block.listening .mic-wave:nth-child(3){ animation-delay:0.2s; }
+.mic-block.listening .mic-wave:nth-child(4){ animation-delay:0.3s; }
+.mic-block.listening .mic-wave:nth-child(5){ animation-delay:0.4s; }
+@keyframes waveA { from{transform:scaleY(0.4)} to{transform:scaleY(1.3)} }
+
+/* Jours */
+.day-pills { display:flex; gap:6px; margin-bottom:10px; }
+.day-pill  { flex:1; height:56px; border-radius:12px; background:var(--white); border:2.5px solid #E0E0D8; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--mid); cursor:pointer; transition:all 0.12s; touch-action:manipulation; }
+.day-pill:active   { transform:scale(0.94); }
+.day-pill.selected { background:var(--green-dk); border-color:var(--green-dk); color:#fff; }
+
+/* Select + form */
+.t-select { width:100%; background:var(--white); border:2.5px solid #E0E0D8; border-radius:14px; padding:14px 20px; font-family:'DM Sans',sans-serif; font-size:16px; font-weight:600; color:var(--ink); outline:none; appearance:none; cursor:pointer; transition:border-color 0.2s; margin-bottom:10px; }
+.t-select:focus { border-color:var(--lime); }
+.form-row   { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+.form-label { font-size:10px; font-weight:700; color:var(--light); text-transform:uppercase; letter-spacing:0.7px; margin-bottom:5px; display:block; }
+.form-input { width:100%; background:var(--white); border:2.5px solid #E0E0D8; border-radius:12px; padding:12px 16px; font-family:'DM Sans',sans-serif; font-size:15px; font-weight:600; color:var(--ink); outline:none; transition:border-color 0.2s; }
+.form-input:focus    { border-color:var(--lime); }
+.form-input::placeholder { color:var(--pale); font-weight:400; font-size:14px; }
+
+/* ══ CLAVIER VIRTUEL — copié EXACTEMENT de borne_tactile.html ══ */
+#prenomKeyboard { display:none; }
+#prenomKeyboard.visible { display:block; }
+.k-keyboard {
+  background: #E8E5DE;
+  border-top: 2px solid #D4D0C6;
+  padding: 12px 16px 16px;
+  flex-shrink: 0;
+}
+.k-kb-row { display:flex; gap:6px; margin-bottom:6px; justify-content:center; }
+.k-key {
+  background: var(--white);
+  border: 1.5px solid #D4D0C6;
+  border-radius: 10px;
+  min-width: 58px; height: 52px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px; font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 4px rgba(26,26,26,0.1);
+  transition: all 0.12s;
+  flex: 1;
+  max-width: 72px;
+}
+.k-key:hover  { background: #F5F3EE; }
+.k-key:active { background: #E8E5DE; transform:scale(0.95); box-shadow:none; }
+.k-key.space  { flex:4; max-width:300px; font-size:13px; color:var(--light); }
+.k-key.action { background:var(--lime); color:#fff; border-color:var(--lime); min-width:80px; max-width:110px; font-weight:700; box-shadow:0 2px 4px rgba(45,155,103,0.3); }
+.k-key.action:hover  { background:var(--lime-dk); }
+.k-key.action:active { box-shadow:none; }
+.k-key.wide { min-width:80px; max-width:100px; font-size:13px; }
+.k-key.dark { background:#D4D0C6; color:var(--mid); box-shadow:0 2px 4px rgba(26,26,26,0.08); }
+.k-key.dark:active { background:#C8C4BC; }
+
+/* Barre d'action bas */
+.action-bar { background:var(--white); border-top:1.5px solid #E8E5E0; padding:12px 40px; display:flex; align-items:center; justify-content:space-between; flex-shrink:0; }
+.btn-back { height:50px; padding:0 24px; border-radius:50px; background:none; border:2px solid #E0E0D8; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:700; color:var(--mid); cursor:pointer; transition:all 0.12s; }
+.btn-back:active { transform:scale(0.96); }
+.btn-next { height:50px; padding:0 36px; border-radius:50px; background:var(--lime); border:none; font-family:'DM Sans',sans-serif; font-size:16px; font-weight:800; color:#fff; cursor:pointer; box-shadow:0 5px 20px rgba(82,183,136,0.38); transition:all 0.12s; }
+.btn-next:active   { transform:scale(0.96); }
+.btn-next:disabled { background:#C8C8C0; box-shadow:none; cursor:not-allowed; }
+
+/* Matching */
+.matching-screen { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--cream); gap:20px; padding:32px; }
+.matching-orb { width:100px; height:100px; border-radius:50%; background:linear-gradient(135deg,var(--green-lt),var(--white)); border:4px solid rgba(82,183,136,0.3); display:flex; align-items:center; justify-content:center; font-size:46px; animation:orbPulse 2s ease-in-out infinite; }
+@keyframes orbPulse { 0%,100%{box-shadow:0 0 0 0 rgba(82,183,136,0.25)} 50%{box-shadow:0 0 0 22px rgba(82,183,136,0)} }
+.m-title { font-family:'Lora',serif; font-size:24px; font-weight:700; color:var(--green-dk); }
+.m-track { width:280px; height:5px; background:#E0E0D8; border-radius:3px; overflow:hidden; }
+.m-fill  { height:5px; background:var(--lime); border-radius:3px; width:0; transition:width 0.5s ease; }
+.m-phrase { font-size:13px; color:var(--light); }
+.m-dots { display:inline-flex; gap:4px; margin-left:5px; vertical-align:middle; }
+.md { width:5px; height:5px; border-radius:50%; background:var(--lime); animation:dotB 1.2s infinite ease-in-out; }
+.md:nth-child(2){animation-delay:0.2s} .md:nth-child(3){animation-delay:0.4s}
+@keyframes dotB{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+/* Résultats — cards verticales avec expand */
+.result-card-v { background:var(--white); border:2.5px solid #E0E0D8; border-radius:16px; overflow:hidden; transition:border-color 0.15s; }
+.result-card-v.selected { border-color:var(--lime); background:var(--green-lt); }
+.rcv-main { display:flex; align-items:center; gap:12px; padding:14px 16px; cursor:pointer; touch-action:manipulation; }
+.rcv-main:active { opacity:0.85; }
+.rc-ico  { font-size:26px; flex-shrink:0; }
+.rc-name { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:2px; }
+.result-card-v.selected .rc-name { color:var(--green-dk); }
+.rc-desc { font-size:11px; color:var(--mid); }
+.rc-pct  { font-family:'Lora',serif; font-size:20px; font-weight:700; color:var(--lime-dk); flex-shrink:0; }
+.rc-chk  { width:24px; height:24px; border-radius:50%; background:var(--lime); color:#fff; font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; opacity:0; transition:opacity 0.2s; }
+.result-card-v.selected .rc-chk { opacity:1; }
+/* Expand */
+.rcv-expand { max-height:0; overflow:hidden; transition:max-height 0.4s cubic-bezier(.4,0,.2,1); }
+.rcv-expand.open { max-height:300px; }
+.rcv-expand-inner { padding:12px 16px 14px; border-top:1.5px solid #E8E5E0; }
+.result-card-v.selected .rcv-expand-inner { border-top-color:rgba(82,183,136,0.3); }
+.rcv-section { margin-bottom:8px; }
+.rcv-label { font-size:10px; font-weight:700; color:var(--light); text-transform:uppercase; letter-spacing:0.7px; margin-bottom:5px; }
+.rcv-val   { font-size:12px; color:var(--mid); line-height:1.5; }
+.rcv-list  { list-style:none; padding:0; display:flex; flex-direction:column; gap:3px; }
+.rcv-list li { font-size:12px; color:var(--mid); padding-left:14px; position:relative; line-height:1.4; }
+.rcv-list li::before { content:'→'; position:absolute; left:0; color:var(--lime); font-size:10px; }
+.rcv-more-btn { width:100%; background:none; border:none; border-top:1.5px solid #E8E5E0; padding:9px 16px; font-family:'DM Sans',sans-serif; font-size:12px; font-weight:700; color:var(--lime-dk); cursor:pointer; text-align:left; }
+.result-card-v.selected .rcv-more-btn { border-top-color:rgba(82,183,136,0.3); }
+.rcv-more-btn:active { opacity:0.7; }
+
+/* Confirmation */
+.confirm-screen { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--cream); text-align:center; padding:32px; gap:14px; }
+.confirm-ico  { font-size:60px; }
+.confirm-h    { font-family:'Lora',serif; font-size:30px; font-weight:700; color:var(--green-dk); }
+.confirm-h em { color:var(--lime-dk); font-style:italic; }
+.confirm-p    { font-size:15px; color:var(--mid); max-width:460px; line-height:1.6; }
+.confirm-steps{ display:flex; gap:10px; width:100%; max-width:580px; }
+.cs-box { flex:1; background:var(--white); border:1.5px solid #E0E0D8; border-radius:14px; padding:14px 16px; text-align:left; display:flex; gap:10px; }
+.cs-n   { width:26px; height:26px; border-radius:50%; background:var(--green-lt); border:2px solid rgba(82,183,136,0.4); font-size:12px; font-weight:800; color:var(--green); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.cs-t   { font-size:12px; font-weight:700; color:var(--ink); margin-bottom:2px; }
+.cs-s   { font-size:11px; color:var(--light); }
+.restart-btn { height:46px; padding:0 28px; border-radius:50px; background:none; border:2px solid #D0D0C8; font-family:'DM Sans',sans-serif; font-size:14px; font-weight:700; color:var(--mid); cursor:pointer; }
+.restart-btn:active { transform:scale(0.96); }
+
+/* Transition slide */
+.slide-in { animation:sIn 0.28s cubic-bezier(.4,0,.2,1) both; }
+@keyframes sIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+/* Badge démo */
+.demo-badge { position:fixed; bottom:10px; right:14px; background:rgba(27,67,50,0.9); color:#fff; border-radius:50px; padding:6px 13px; font-size:11px; font-weight:600; display:flex; align-items:center; gap:6px; backdrop-filter:blur(8px); z-index:999; }
+.demo-badge span { background:var(--lime); color:var(--green-dk); border-radius:20px; padding:2px 7px; font-weight:700; }
+</style>
+</head>
+<body>
+
+<div class="device-wrap">
+  <div class="device-bezel">
+    <div class="screen-wrap">
+
+      <!-- PANNEAU GAUCHE -->
+      <div class="panel-left">
+        <div class="brand-icon">🌿</div>
+        <div class="brand-name">Terre Commune</div>
+        <div class="brand-tag">Protection de l'environnement</div>
+        <div class="left-sep"></div>
+        <div class="steps-dots" id="stepsDots"></div>
+        <div class="progress-wrap">
+          <div class="progress-lbl">Progression <span id="progressPct">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <!-- PANNEAU DROIT -->
+      <div class="panel-right" id="panelRight"></div>
+
+    </div>
+  </div>
+</div>
+
+<div class="demo-badge">🎨 Démo <span>Borne Tactile</span></div>
+
+<script>
+const S = { prenom:'', motiv:'', freq:'', mode:'', jours:[], zone:'', comp:[] };
+let stepIdx = 0;
+
+const STEPS_META = [
+  {id:'welcome',  label:'Accueil'},
+  {id:'prenom',   label:'Prénom'},
+  {id:'motiv',    label:'Motivation'},
+  {id:'freq',     label:'Fréquence'},
+  {id:'mode',     label:'Mode'},
+  {id:'jours',    label:'Jours'},
+  {id:'zone',     label:'Région'},
+  {id:'comp',     label:'Compétences'},
+  {id:'profil',   label:'Coordonnées'},
+  {id:'matching', label:'Matching…'},
+  {id:'results',  label:'Missions'},
+  {id:'confirm',  label:'Confirmé !'},
+];
+
+function updateSidebar() {
+  const total = STEPS_META.length - 1;
+  const pct = Math.round((stepIdx / total) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+  document.getElementById('stepsDots').innerHTML = STEPS_META.map((s, i) => {
+    const cls = i < stepIdx ? 'done' : i === stepIdx ? 'active' : '';
+    const ico = i < stepIdx ? '✓' : (i === stepIdx ? '▶' : i + 1);
+    return `<div class="sdot-row ${cls}"><div class="sdot">${ico}</div><div class="sdot-label">${s.label}</div></div>`;
+  }).join('');
+}
+
+function goTo(id) {
+  stepIdx = STEPS_META.findIndex(s => s.id === id);
+  updateSidebar();
+  if (id === 'matching') { renderMatching(); return; }
+  if (id === 'results')  { renderResults();  return; }
+  if (id === 'confirm')  { renderConfirm();  return; }
+  renderStep(id);
+}
+
+function renderStep(id) {
+  const p = document.getElementById('panelRight');
+
+  if (id === 'welcome') {
+    p.innerHTML = `
+      <div class="q-zone slide-in" style="align-items:center;text-align:center;">
+        <div style="font-size:54px;margin-bottom:20px;">🌿</div>
+        <div class="q-tag">Bienvenue</div>
+        <div class="q-title" style="text-align:center;">Rejoignez nos <em>bénévoles</em><br>pour protéger la nature.</div>
+        <div class="q-sub" style="text-align:center;margin-top:10px;">Quelques questions — nous trouverons la mission qui vous correspond. Rapide et sans engagement.</div>
+      </div>
+      <div class="action-bar"><div></div>
+        <button class="btn-next" onclick="goTo('prenom')">Toucher pour commencer →</button>
+      </div>`;
+    return;
+  }
+
+  if (id === 'prenom') {
+    S.prenom = '';
+    p.innerHTML = `
+      <div class="q-zone slide-in" style="justify-content:flex-start;padding-top:28px;padding-bottom:8px;">
+        <div class="q-tag">Étape 1 · Identité</div>
+        <div class="q-title">Comment vous<br><em>appelez-vous ?</em></div>
+        <div class="prenom-display" id="prenomDisplay">
+          <span id="prenomPh" class="prenom-ph">Votre prénom…</span>
+          <span id="prenomTxt"></span><span class="prenom-cursor"></span>
+        </div>
+        </div>
+          <div class="mic-waves">
+            <div class="mic-wave"></div><div class="mic-wave"></div><div class="mic-wave"></div>
+            <div class="mic-wave"></div><div class="mic-wave"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLAVIER VIRTUEL — repris de borne_tactile.html -->
+      <div id="prenomKeyboard" class="visible">
+        <div class="k-keyboard">
+          <div class="k-kb-row">
+            <button class="k-key" onclick="kbPress('A')">a</button>
+            <button class="k-key" onclick="kbPress('Z')">z</button>
+            <button class="k-key" onclick="kbPress('E')">e</button>
+            <button class="k-key" onclick="kbPress('R')">r</button>
+            <button class="k-key" onclick="kbPress('T')">t</button>
+            <button class="k-key" onclick="kbPress('Y')">y</button>
+            <button class="k-key" onclick="kbPress('U')">u</button>
+            <button class="k-key" onclick="kbPress('I')">i</button>
+            <button class="k-key" onclick="kbPress('O')">o</button>
+            <button class="k-key" onclick="kbPress('P')">p</button>
+          </div>
+          <div class="k-kb-row">
+            <button class="k-key" onclick="kbPress('Q')">q</button>
+            <button class="k-key" onclick="kbPress('S')">s</button>
+            <button class="k-key" onclick="kbPress('D')">d</button>
+            <button class="k-key" onclick="kbPress('F')">f</button>
+            <button class="k-key" onclick="kbPress('G')">g</button>
+            <button class="k-key" onclick="kbPress('H')">h</button>
+            <button class="k-key" onclick="kbPress('J')">j</button>
+            <button class="k-key" onclick="kbPress('K')">k</button>
+            <button class="k-key" onclick="kbPress('L')">l</button>
+            <button class="k-key" onclick="kbPress('M')">m</button>
+          </div>
+          <div class="k-kb-row">
+            <button class="k-key wide dark" onclick="kbPress('É')">é</button>
+            <button class="k-key" onclick="kbPress('W')">w</button>
+            <button class="k-key" onclick="kbPress('X')">x</button>
+            <button class="k-key" onclick="kbPress('C')">c</button>
+            <button class="k-key" onclick="kbPress('V')">v</button>
+            <button class="k-key" onclick="kbPress('B')">b</button>
+            <button class="k-key" onclick="kbPress('N')">n</button>
+            <button class="k-key wide dark" onclick="kbDel()">⌫</button>
+          </div>
+          <div class="k-kb-row">
+            <button class="k-key wide dark" onclick="kbPress('-')">-</button>
+            <button class="k-key space" onclick="kbPress(' ')">espace</button>
+            <button class="k-key wide dark" onclick="kbPress('È')">è</button>
+            <button class="k-key action" id="kbValider" onclick="prenomValider()" style="opacity:0.4;pointer-events:none;">Valider ✓</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn-back" onclick="goTo('welcome')">← Retour</button>
+        <button class="btn-next" id="btnNext" disabled onclick="goTo('motiv')">Continuer →</button>
+      </div>`;
+    return;
+  }
+
+  if (id === 'motiv') {
+    p.innerHTML = `
+      <div class="q-zone slide-in">
+        <div class="q-tag">Étape 2 · Motivation</div>
+        <div class="q-title">${S.prenom ? S.prenom+', qu\'est-ce qui vous' : 'Qu\'est-ce qui vous'}<br><em>amène à vous engager ?</em></div>
+        <div class="ch-row" id="cMotiv">
+          ${[['🦋','biodiversite','Protéger la biodiversité'],['🌳','terrain','Agir sur le terrain'],['📢','sensibiliser','Sensibiliser & éduquer'],['🔬','competence','Apporter mes compétences'],['🤝','communaute','Rejoindre une communauté']].map(([i,v,l])=>
+          `<div class="t-chip" data-val="${v}" onclick="pickOne(this,'motiv','cMotiv')"><span class="t-chip-ico">${i}</span>${l}</div>`).join('')}
+        </div>
+      </div>
+      <div class="action-bar"><button class="btn-back" onclick="goTo('prenom')">← Retour</button>
+        <button id="btnNext" class="btn-next" disabled onclick="goTo('freq')">Continuer →</button></div>`;
+    return;
+  }
+
+  if (id === 'freq') {
+    p.innerHTML = `
+      <div class="q-zone slide-in">
+        <div class="q-tag">Étape 3 · Disponibilités</div>
+        <div class="q-title">À quelle <em>fréquence</em><br>souhaitez-vous vous engager ?</div>
+        <div class="ch-grid" id="cFreq">
+          ${[['🔁','hebdo','Chaque semaine','Engagement régulier'],['📅','2mois','Quelques fois/mois','Soutenu et flexible'],['⚡','ponct','Ponctuel','Actions, événements'],['☀️','vacances','Vacances','Chantiers, expéditions']].map(([i,v,t,s])=>
+          `<div class="t-card" data-val="${v}" onclick="pickOne(this,'freq','cFreq')">
+            <div class="t-card-ico">${i}</div><div class="t-card-title">${t}</div><div class="t-card-sub">${s}</div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="action-bar"><button class="btn-back" onclick="goTo('motiv')">← Retour</button>
+        <button id="btnNext" class="btn-next" disabled onclick="goTo('mode')">Continuer →</button></div>`;
+    return;
+  }
+
+  if (id === 'mode') {
+    p.innerHTML = `
+      <div class="q-zone slide-in">
+        <div class="q-tag">Étape 4 · Mode</div>
+        <div class="q-title">Comment souhaitez-vous<br><em>intervenir ?</em></div>
+        <div class="ch-row" id="cMode">
+          ${[['🌳','terrain','Sur le terrain — forêts, zones humides'],['💻','distance','À distance — comm, admin, recherche'],['🔀','les2','Les deux — je suis flexible']].map(([i,v,l])=>
+          `<div class="t-chip" data-val="${v}" onclick="pickOne(this,'mode','cMode')"><span class="t-chip-ico">${i}</span>${l}</div>`).join('')}
+        </div>
+      </div>
+      <div class="action-bar"><button class="btn-back" onclick="goTo('freq')">← Retour</button>
+        <button id="btnNext" class="btn-next" disabled onclick="goTo('jours')">Continuer →</button></div>`;
+    return;
+  }
+
+  if (id === 'jours') {
+    S.jours = [];
+    p.innerHTML = `
+      <div class="q-zone slide-in">
+        <div class="q-tag">Étape 5 · Disponibilités</div>
+        <div class="q-title">Quels <em>jours</em><br>vous conviennent le mieux ?</div>
+        <div class="q-sub">Plusieurs choix possibles — touchez pour sélectionner.</div>
+        <div class="day-pills">
+          ${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(d=>
+          `<div class="day-pill" data-val="${d}" onclick="toggleDay(this)">${d}</div>`).join('')}
+        </div>
+      </div>
+      <div class="action-bar"><button class="btn-back" onclick="goTo('mode')">← Retour</button>
+        <button id="btnNext" class="btn-next" disabled onclick="goTo('zone')">Continuer →</button></div>`;
+    return;
+  }
+
+  if (id === 'zone') {
+    p.innerHTML = `
+      <div class="q-zone slide-in">
+        <div class="q-tag">Étape 6 · Localisation</div>
+        <div class="q-title">Dans quelle <em>région</em><br>souhaitez-vous agir ?</div>
+        <select class="t-select" onchange="S.zone=this.value;document.getElementById('btnNext').disabled=!this.value;">
+          <option value="">— Choisissez votre région —</option>
+          ${['Île-de-France','Auvergne-Rhône-Alpes','Occitanie','Provence-Alpes-Côte d\'Azur','Nouvelle-Aquitaine','Bretagne & Pays de la Loire','Grand Est','Hauts-de-France','Normandie','Centre-Val de Loire','Bourgogne-Franche-Comté','Outre-mer'].map(r=>`<option>${r}</option>`).join('')}
+        </select>
+      </div>
+      <div class="action-bar"><button class="btn-back" onclick="goTo('jours')">← Retour</button>
+        <button id="btnNext" class="btn-next" disabled onclick="goTo('comp')">Continuer →</button></div>`;
+    return;
+  }
+
+  if (id === 'comp') {
+    S.comp = [];
+    p.innerHTML = `
+      <div class="q-zone slide-in">
+        <div class="q-tag">Étape 7 · Compétences</div>
+        <div class="q-title">Qu'est-ce que vous<br>pouvez <em>apporter ?</em></div>
+        <div class="q-sub">Plusieurs choix possibles.</div>
+        <div class="ch-grid3" id="cComp">
+          ${[['🥾','Terrain','Travaux terrain'],['🔬','Science','Sciences naturelles'],['🎓','Education','Éducation env.'],['📣','Communication','Communication'],['📷','Photographie','Photo & vidéo'],['💻','Numérique','Informatique'],['⚖️','Juridique','Droit enviro.'],['📋','Administratif','Gestion & admin']].map(([i,v,l])=>
+          `<div class="t-chip" data-val="${v}" onclick="toggleComp(this)"><span class="t-chip-ico">${i}</span>${l}</div>`).join('')}
+        </div>
+      </div>
+      <div class="action-bar"><button class="btn-back" onclick="goTo('zone')">← Retour</button>
+        <button id="btnNext" class="btn-next" disabled onclick="goTo('profil')">Continuer →</button></div>`;
+    return;
+  }
+
+  if (id === 'profil') {
+    p.innerHTML = `
+      <div class="q-zone slide-in">
+        <div class="q-tag">Étape 8 · Coordonnées</div>
+        <div class="q-title">Quelques informations<br><em>pour vous contacter</em></div>
+        <div class="form-row">
+          <div><label class="form-label">Tranche d'âge</label>
+            <select class="form-input" style="appearance:none;cursor:pointer;" id="f_age" onchange="checkProfil()">
+              <option value="">—</option><option>15–25 ans</option><option>26–40 ans</option><option>41–60 ans</option><option>60 ans et +</option>
+            </select></div>
+          <div><label class="form-label">Expérience bénévole</label>
+            <select class="form-input" style="appearance:none;cursor:pointer;" id="f_exp" onchange="checkProfil()">
+              <option value="">—</option><option value="oui">Oui, déjà bénévole</option><option value="non">Non, première fois</option>
+            </select></div>
+        </div>
+        <div class="form-row">
+          <div><label class="form-label">Email</label><input type="email" id="f_email" class="form-input" placeholder="votre@email.fr" oninput="checkProfil()"></div>
+          <div><label class="form-label">Téléphone</label><input type="tel" id="f_tel" class="form-input" placeholder="06 XX XX XX XX" oninput="checkProfil()"></div>
+        </div>
+      </div>
+      <div class="action-bar"><button class="btn-back" onclick="goTo('comp')">← Retour</button>
+        <button id="btnNext" class="btn-next" disabled onclick="startMatching()">Trouver ma mission →</button></div>`;
+    return;
+  }
+}
+
+/* ══ CLAVIER — logique identique à borne_tactile.html ══ */
+function kbPress(char) {
+  // Capitalise la première lettre, minuscules le reste
+  const newVal = S.prenom + (S.prenom.length === 0 ? char.toUpperCase() : char.toLowerCase());
+  S.prenom = newVal;
+  updatePrenomDisplay();
+}
+function kbDel() {
+  S.prenom = S.prenom.slice(0, -1);
+  updatePrenomDisplay();
+}
+function updatePrenomDisplay() {
+  const txt = document.getElementById('prenomTxt');
+  const ph  = document.getElementById('prenomPh');
+  const ok  = document.getElementById('kbValider');
+  const btn = document.getElementById('btnNext');
+  const disp = document.getElementById('prenomDisplay');
+  if (!txt) return;
+  txt.textContent = S.prenom;
+  if (ph) ph.style.display = S.prenom ? 'none' : '';
+  const valid = S.prenom.trim().length >= 2;
+  if (disp) disp.classList.toggle('has-text', valid);
+  if (ok)  { ok.style.opacity = valid ? '1' : '0.4'; ok.style.pointerEvents = valid ? 'auto' : 'none'; }
+  if (btn) btn.disabled = !valid;
+}
+function prenomValider() {
+  if (S.prenom.trim().length >= 2) goTo('motiv');
+}
+
+
+
+/* ══ HELPERS ══ */
+function pickOne(el, key, groupId) {
+  document.querySelectorAll(`#${groupId} .t-chip, #${groupId} .t-card`).forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected'); S[key] = el.dataset.val;
+  document.getElementById('btnNext').disabled = false;
+}
+function toggleDay(el) {
+  el.classList.toggle('selected');
+  const v = el.dataset.val;
+  if (el.classList.contains('selected')) S.jours.push(v); else S.jours = S.jours.filter(d => d !== v);
+  document.getElementById('btnNext').disabled = S.jours.length === 0;
+}
+function toggleComp(el) {
+  el.classList.toggle('selected');
+  const v = el.dataset.val;
+  if (el.classList.contains('selected')) S.comp.push(v); else S.comp = S.comp.filter(c => c !== v);
+  document.getElementById('btnNext').disabled = S.comp.length === 0;
+}
+function checkProfil() {
+  const ok = document.getElementById('f_age').value && document.getElementById('f_exp').value &&
+             document.getElementById('f_email').value.includes('@') && document.getElementById('f_tel').value.length > 8;
+  document.getElementById('btnNext').disabled = !ok;
+}
+function startMatching() { goTo('matching'); }
+
+/* ══ MATCHING ══ */
+function renderMatching() {
+  const p = document.getElementById('panelRight');
+  p.innerHTML = `
+    <div class="matching-screen slide-in">
+      <div class="matching-orb">🌿</div>
+      <div class="m-title" id="mTitle">Analyse en cours<span class="m-dots"><span class="md"></span><span class="md"></span><span class="md"></span></span></div>
+      <div class="m-track"><div class="m-fill" id="mFill"></div></div>
+      <div class="m-phrase" id="mPhrase">Lecture de vos préférences…</div>
+    </div>`;
+  const phrases = ['Analyse de votre motivation…','Croisement avec vos disponibilités…','Exploration des missions locales…','Calcul des scores de compatibilité…','Sélection de vos missions…'];
+  let i = 0;
+  const fill = document.getElementById('mFill'), ph = document.getElementById('mPhrase');
+  const iv = setInterval(() => {
+    i++; fill.style.width = (i / phrases.length * 90) + '%';
+    if (phrases[i]) ph.textContent = phrases[i];
+    if (i >= phrases.length - 1) {
+      clearInterval(iv); fill.style.width = '100%'; ph.textContent = '✅ Missions trouvées !';
+      document.getElementById('mTitle').innerHTML = 'Missions trouvées ! 🌿';
+      setTimeout(() => goTo('results'), 700);
+    }
+  }, 700);
+}
+
+/* ══ RÉSULTATS ══ */
+const MISSIONS = [
+  {ico:'🌳', name:'Chantier nature', desc:'Restauration, plantation, entretien de milieux naturels',
+   taches:['Plantation d\'espèces locales et restauration de haies','Débroussaillage et entretien de zones humides','Lutte contre les espèces invasives','Entretien de sentiers et clôtures'],
+   profil:'Aucune compétence spécifique requise. Appétence pour le travail en plein air. Bonne condition physique.',
+   engagement:'1 chantier / mois · Demi-journée ou journée complète',
+   motiv:['terrain'], comp:['Terrain'], freq:['hebdo','2mois','ponct','vacances'], mode:['terrain','les2']},
+  {ico:'🦋', name:'Observation & inventaire', desc:'Suivi de la faune et de la flore locale',
+   taches:['Recensement d\'espèces (oiseaux, insectes, plantes)','Saisie de données sur les plateformes nationales (INPN, Faune-France)','Participation aux atlas de biodiversité locaux','Encadrement de sorties découverte nature'],
+   profil:'Intérêt pour les sciences naturelles. Formation naturaliste de base fournie. Patience et sens de l\'observation.',
+   engagement:'Sorties régulières · 3–5h par session',
+   motiv:['biodiversite'], comp:['Science'], freq:['hebdo','2mois','ponct'], mode:['terrain','les2']},
+  {ico:'🎓', name:'Éducation environnement', desc:'Ateliers de sensibilisation, animations nature',
+   taches:['Animations en milieu scolaire (maternelle au lycée)','Stands de sensibilisation lors d\'événements publics','Visites guidées en milieu naturel','Création et mise à jour d\'outils pédagogiques'],
+   profil:'Aisance à l\'oral et goût pour la transmission. Expérience en animation appréciée. Formation pédagogique fournie.',
+   engagement:'2–4h / intervention · Rythme flexible',
+   motiv:['sensibiliser'], comp:['Education'], freq:['2mois','ponct'], mode:['terrain','les2']},
+  {ico:'📣', name:'Communication & plaidoyer', desc:'Visibilité de l\'association et messages environnementaux',
+   taches:['Animation des réseaux sociaux (Instagram, LinkedIn, Facebook)','Rédaction d\'articles, communiqués de presse','Relations avec les médias locaux','Participation aux actions de plaidoyer auprès des élus'],
+   profil:'Expérience en communication ou marketing. Maîtrise des réseaux sociaux. Capacité rédactionnelle.',
+   engagement:'Quelques heures / semaine · À distance',
+   motiv:['sensibiliser'], comp:['Communication'], freq:['hebdo','2mois'], mode:['distance','les2']},
+  {ico:'🧹', name:'Collecte & nettoyage', desc:'Opérations de ramassage et sensibilisation terrain',
+   taches:['Organisation et animation de collectes de déchets','Sensibilisation du public sur les lieux de collecte','Tri et pesée des déchets collectés','Communication sur les résultats et impact'],
+   profil:'Dynamisme et sens de l\'organisation. Permis B apprécié. Aucune compétence technique requise.',
+   engagement:'Actions ponctuelles · 3–5h',
+   motiv:['terrain'], comp:['Terrain'], freq:['ponct','2mois'], mode:['terrain']},
+  {ico:'📋', name:'Mission support', desc:'Admin, finance, RH et coordination associative',
+   taches:['Gestion administrative et comptabilité de l\'antenne','Coordination et accueil des bénévoles','Informatique, gestion de bases de données','Communication interne et reporting'],
+   profil:'Compétences organisationnelles ou techniques. Maîtrise des outils bureautiques. Rigueur et autonomie.',
+   engagement:'Quelques heures / semaine · Présentiel ou distance',
+   motiv:['competence'], comp:['Administratif'], freq:['hebdo','2mois'], mode:['distance','les2']},
+];
+let selResults = [];
+function scoreM(m) {
+  let s=0,max=9;
+  if(m.motiv.includes(S.motiv)) s+=3;
+  if(m.mode.includes(S.mode))   s+=2;
+  if(m.freq.includes(S.freq))   s+=2;
+  S.comp.forEach(c=>{if(m.comp.includes(c)) s=Math.min(s+1,max);});
+  return Math.round((s/max)*100);
+}
+function renderResults() {
+  selResults = [];
+  const scored = MISSIONS.map(m=>({...m,pct:scoreM(m)})).sort((a,b)=>b.pct-a.pct).slice(0,4);
+  const p = document.getElementById('panelRight');
+  p.innerHTML = `
+    <div class="q-zone slide-in" style="overflow-y:auto;justify-content:flex-start;padding-top:22px;">
+      <div class="q-tag">Résultats · Vos missions</div>
+      <div class="q-title">${S.prenom ? S.prenom+', voici les missions' : 'Voici les missions'}<br>qui vous <em>correspondent</em></div>
+      <div class="q-sub">Touchez pour sélectionner · "En savoir plus" pour les détails.</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${scored.map((m,i)=>`
+        <div class="result-card-v" id="rc${i}">
+          <div class="rcv-main" onclick="togResult(${i},'${m.name}')">
+            <div class="rc-ico">${m.ico}</div>
+            <div style="flex:1">
+              <div class="rc-name">${m.name}</div>
+              <div class="rc-desc">${m.desc}</div>
+            </div>
+            <div class="rc-pct">${m.pct}%</div>
+            <div class="rc-chk" id="rchk${i}"></div>
+          </div>
+          <div class="rcv-expand" id="exp${i}">
+            <div class="rcv-expand-inner">
+              <div class="rcv-section">
+                <div class="rcv-label">Vos missions principales</div>
+                <ul class="rcv-list">${m.taches.map(t=>`<li>${t}</li>`).join('')}</ul>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px;">
+                <div class="rcv-section"><div class="rcv-label">Profil</div><div class="rcv-val">${m.profil}</div></div>
+                <div class="rcv-section"><div class="rcv-label">Engagement</div><div class="rcv-val">${m.engagement}</div></div>
+              </div>
+            </div>
+          </div>
+          <button class="rcv-more-btn" id="mbtn${i}" onclick="toggleExpand(${i})">En savoir plus ↓</button>
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="action-bar"><button class="btn-back" onclick="goTo('profil')">← Modifier</button>
+      <button id="btnNext" class="btn-next" disabled onclick="goTo('confirm')">Confirmer →</button></div>`;
+}
+function toggleExpand(i) {
+  const exp = document.getElementById('exp'+i);
+  const btn = document.getElementById('mbtn'+i);
+  const isOpen = exp.classList.toggle('open');
+  btn.textContent = isOpen ? 'Réduire ↑' : 'En savoir plus ↓';
+}
+function togResult(i,name) {
+  const card = document.getElementById('rc'+i);
+  card.classList.toggle('selected');
+  const chk = document.getElementById('rchk'+i);
+  if(chk) chk.textContent = card.classList.contains('selected') ? '✓' : '';
+  if(card.classList.contains('selected')) selResults.push(name); else selResults=selResults.filter(n=>n!==name);
+  document.getElementById('btnNext').disabled = selResults.length === 0;
+}
+
+/* ══ CONFIRMATION ══ */
+function renderConfirm() {
+  document.getElementById('panelRight').innerHTML = `
+    <div class="confirm-screen slide-in">
+      <div class="confirm-ico">🌿</div>
+      <div class="confirm-h"><em>Merci ${S.prenom || ''} !</em></div>
+      <div class="confirm-p">Votre profil a bien été transmis à votre antenne Terre Commune. Notre équipe vous recontacte sous 48h.</div>
+      <div class="confirm-steps">
+        <div class="cs-box"><div class="cs-n">1</div><div><div class="cs-t">Dossier examiné</div><div class="cs-s">Retour sous 48h</div></div></div>
+        <div class="cs-box"><div class="cs-n">2</div><div><div class="cs-t">Appel de bienvenue</div><div class="cs-s">Un bénévole expérimenté vous contacte</div></div></div>
+        <div class="cs-box"><div class="cs-n">3</div><div><div class="cs-t">Première action</div><div class="cs-s">Dans votre région</div></div></div>
+      </div>
+      <button class="restart-btn" onclick="location.reload()">🔄 Recommencer la démo</button>
+    </div>`;
+}
+
+// INIT
+goTo('welcome');
+</script>
+</body>
+</html>

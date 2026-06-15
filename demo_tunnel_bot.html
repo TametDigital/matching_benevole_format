@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devenir bénévole — Terre Commune</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:    #2D6A4F;
+  --green-dk: #1B4332;
+  --green-lt: #D8F3DC;
+  --green-mid:#74C69D;
+  --lime:     #52B788;
+  --ink:      #1A1A1A;
+  --mid:      #5A5A5A;
+  --light:    #9A9A9A;
+  --pale:     #D0D0D0;
+  --cream-0:  #FDFCFA;
+  --cream-1:  #F2F2EC;
+  --cream-2:  #E4E4DC;
+  --white:    #FFFFFF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream-1);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* ══════════════════════
+   TOPBAR
+══════════════════════ */
+.topbar {
+  background: var(--white);
+  border-bottom: 1.5px solid var(--cream-2);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.bot-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--lime), var(--green));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+  position: relative;
+}
+.bot-avatar::after {
+  content: '';
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #4CAF50; border: 2px solid var(--white);
+  position: absolute; bottom: 0; right: 0;
+}
+.bot-info { flex: 1; }
+.bot-name { font-weight: 700; font-size: 15px; color: var(--ink); }
+.bot-status { font-size: 12px; color: var(--lime); font-weight: 600; }
+
+.progress-bar-wrap {
+  width: 120px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 4px;
+}
+.progress-bar-label { font-size: 11px; color: var(--light); font-weight: 600; }
+.progress-bar-track { width: 100%; height: 4px; background: var(--cream-2); border-radius: 2px; overflow: hidden; }
+.progress-bar-fill  { height: 4px; background: var(--lime); border-radius: 2px; transition: width 0.5s ease; }
+
+/* ══════════════════════
+   MESSAGES FEED
+══════════════════════ */
+.chat-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  scroll-behavior: smooth;
+}
+
+/* Groupe de messages */
+.msg-group {
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px;
+  margin-bottom: 18px;
+  opacity: 0;
+  transform: translateY(12px);
+  animation: msgIn 0.35s cubic-bezier(.4,0,.2,1) forwards;
+}
+@keyframes msgIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+.msg-group.user { align-items: flex-end; }
+.msg-group.bot  { align-items: flex-start; }
+
+/* Bulle bot */
+.bubble-bot {
+  background: var(--white);
+  border: 1.5px solid var(--cream-2);
+  border-radius: 18px 18px 18px 4px;
+  padding: 14px 18px;
+  max-width: 520px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  margin-bottom: 4px;
+}
+.bubble-bot strong { font-weight: 700; }
+.bubble-bot em { font-style: italic; color: var(--green); font-family: 'Lora', serif; }
+
+/* Bulle user */
+.bubble-user {
+  background: var(--green);
+  border-radius: 18px 18px 4px 18px;
+  padding: 12px 18px;
+  max-width: 380px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Typing indicator */
+.typing {
+  display: flex; align-items: center; gap: 6px;
+  padding: 0 20px; margin-bottom: 18px;
+}
+.typing-bubble {
+  background: var(--white); border: 1.5px solid var(--cream-2);
+  border-radius: 18px 18px 18px 4px;
+  padding: 12px 18px;
+  display: flex; gap: 5px; align-items: center;
+}
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--pale);
+  animation: typingBounce 1.2s infinite ease-in-out;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typingBounce {
+  0%,80%,100% { transform: scale(0.7); background: var(--pale); }
+  40% { transform: scale(1); background: var(--lime); }
+}
+
+/* ══════════════════════
+   ZONE DE RÉPONSE
+══════════════════════ */
+.answer-zone {
+  background: var(--white);
+  border-top: 1.5px solid var(--cream-2);
+  padding: 16px 20px 20px;
+  flex-shrink: 0;
+}
+
+/* Chips de choix */
+.chips-wrap {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 12px;
+}
+.chip {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--cream-1); border: 2px solid var(--cream-2);
+  border-radius: 50px; padding: 10px 18px;
+  font-size: 14px; font-weight: 500; color: var(--ink);
+  cursor: pointer; transition: all 0.18s; user-select: none;
+}
+.chip:hover    { border-color: var(--lime); background: var(--green-lt); color: var(--green); }
+.chip.selected { border-color: var(--lime); background: var(--green-lt); color: var(--green); font-weight: 700; }
+.chip.selected::after { content: ' ✓'; }
+.chip-ico { font-size: 18px; }
+
+/* Grille de chips 2 colonnes */
+.chips-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-bottom: 12px;
+}
+.chip-card {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--cream-1); border: 2px solid var(--cream-2);
+  border-radius: 14px; padding: 12px 16px;
+  font-size: 14px; font-weight: 500; color: var(--ink);
+  cursor: pointer; transition: all 0.18s; user-select: none;
+}
+.chip-card:hover    { border-color: var(--lime); background: var(--green-lt); color: var(--green); }
+.chip-card.selected { border-color: var(--lime); background: var(--green-lt); color: var(--green); font-weight: 700; }
+.chip-card-ico { font-size: 22px; flex-shrink: 0; }
+.chip-card-text { display: flex; flex-direction: column; gap: 1px; }
+.chip-card-title { font-weight: 600; font-size: 14px; }
+.chip-card-sub   { font-size: 11px; color: var(--light); }
+.chip-card.selected .chip-card-sub { color: var(--green); }
+
+/* Input texte */
+.text-input-row {
+  display: flex; gap: 10px; align-items: center;
+}
+.text-input {
+  flex: 1;
+  background: var(--cream-1); border: 2px solid var(--cream-2);
+  border-radius: 50px; padding: 13px 22px;
+  font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+  color: var(--ink); outline: none; transition: border-color 0.2s;
+}
+.text-input::placeholder { color: var(--pale); }
+.text-input:focus { border-color: var(--lime); background: var(--white); }
+
+.send-btn {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: var(--lime); border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.18s; flex-shrink: 0;
+  font-size: 20px;
+  box-shadow: 0 3px 12px rgba(82,183,136,0.38);
+}
+.send-btn:hover    { background: var(--green); transform: scale(1.05); }
+.send-btn:disabled { background: var(--pale); box-shadow: none; cursor: not-allowed; transform: none; }
+
+/* Bouton confirmer */
+.confirm-btn {
+  width: 100%; background: var(--lime); color: #fff;
+  border: none; border-radius: 50px; padding: 15px 30px;
+  font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 4px 20px rgba(82,183,136,0.38);
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 10px;
+}
+.confirm-btn:hover    { background: var(--green); transform: translateY(-1px); }
+.confirm-btn:disabled { background: var(--pale); box-shadow: none; cursor: not-allowed; transform: none; }
+
+/* Pills jours */
+.day-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.day-pill { width: 50px; height: 50px; border-radius: 12px; background: var(--cream-1); border: 2px solid var(--cream-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--mid); cursor: pointer; transition: all 0.15s; user-select: none; }
+.day-pill:hover    { border-color: var(--lime); color: var(--green); }
+.day-pill.selected { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* Select */
+.bot-select {
+  width: 100%; background: var(--cream-1); border: 2px solid var(--cream-2);
+  border-radius: 14px; padding: 13px 18px;
+  font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+  color: var(--ink); outline: none; appearance: none; cursor: pointer;
+  transition: border-color 0.2s; margin-bottom: 10px;
+}
+.bot-select:focus { border-color: var(--lime); }
+
+/* Hint */
+.answer-hint { font-size: 12px; color: var(--light); margin-top: 8px; text-align: center; }
+
+/* Mission result card */
+.result-card {
+  background: var(--cream-1); border: 2px solid var(--cream-2);
+  border-radius: 16px; padding: 16px 18px;
+  cursor: pointer; transition: all 0.18s; user-select: none;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 14px;
+}
+.result-card:hover    { border-color: var(--lime); background: var(--green-lt); }
+.result-card.selected { border-color: var(--lime); background: var(--green-lt); }
+.result-card.selected .rc-check { background: var(--lime); border-color: var(--lime); color: #fff; }
+.rc-ico   { font-size: 28px; flex-shrink: 0; }
+.rc-body  { flex: 1; }
+.rc-score { font-family: 'Lora', serif; font-size: 18px; font-weight: 700; color: var(--green); flex-shrink: 0; }
+.rc-name  { font-weight: 700; font-size: 14px; color: var(--ink); margin-bottom: 2px; }
+.rc-desc  { font-size: 12px; color: var(--mid); line-height: 1.4; }
+.rc-check { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--cream-3); background: var(--white); display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.result-card.selected .rc-name { color: var(--green); }
+
+/* Badge démo */
+.demo-badge { position: fixed; bottom: 20px; right: 20px; background: var(--green-dk); color: #fff; border-radius: 50px; padding: 8px 16px; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 999; }
+.demo-badge span { background: var(--lime); color: var(--green-dk); border-radius: 20px; padding: 2px 8px; font-weight: 700; }
+
+/* Confirm screen */
+.confirm-screen {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; padding: 40px 24px;
+  gap: 20px;
+}
+.confirm-screen .big-ico { font-size: 64px; }
+.confirm-screen h2 { font-family: 'Lora', serif; font-size: 28px; font-weight: 700; color: var(--green-dk); }
+.confirm-screen h2 em { color: var(--lime); font-style: italic; }
+.confirm-screen p { font-size: 16px; color: var(--mid); line-height: 1.6; max-width: 400px; }
+.confirm-steps { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 400px; }
+.cs { display: flex; align-items: flex-start; gap: 14px; background: var(--white); border: 1.5px solid var(--cream-2); border-radius: 13px; padding: 14px 18px; text-align: left; }
+.cs-n { width: 26px; height: 26px; border-radius: 50%; background: var(--green-lt); border: 2px solid var(--green-mid); font-size: 12px; font-weight: 700; color: var(--green); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cs-t { font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.cs-s { font-size: 12px; color: var(--light); }
+.restart-btn { background: none; border: 2px solid var(--cream-2); border-radius: 50px; padding: 12px 24px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; color: var(--mid); cursor: pointer; }
+.restart-btn:hover { border-color: var(--lime); color: var(--green); }
+
+@media(max-width:600px) {
+  .chips-grid { grid-template-columns: 1fr; }
+  .bubble-bot, .bubble-user { max-width: 90%; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="bot-avatar">🌿</div>
+  <div class="bot-info">
+    <div class="bot-name">Terra · Terre Commune</div>
+    <div class="bot-status">● En ligne</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-label" id="progressLabel">0%</div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CHAT FEED -->
+<div class="chat-feed" id="chatFeed"></div>
+
+<!-- ANSWER ZONE -->
+<div class="answer-zone" id="answerZone"></div>
+
+<!-- BADGE DEMO -->
+<div class="demo-badge">🎨 Démo <span>Style Bot</span></div>
+
+<script>
+// ══════════════════════════════════
+// STATE
+// ══════════════════════════════════
+const STATE = { prenom:'', motiv:'', freq:'', mode:'', jours:[], zone:'', comp:[], age:'', exp:'', email:'', tel:'' };
+
+const MISSIONS = [
+  { ico:'🌳', name:'Chantier nature',            desc:'Restauration de milieux, plantation, entretien',     score:0, motiv:'terrain',      comp:['Terrain'],         freq:['hebdo','2mois','ponct','vacances'], mode:['terrain','les2'] },
+  { ico:'🦋', name:'Observation & inventaire',   desc:'Suivi faune/flore, sciences participatives',        score:0, motiv:'biodiversite',  comp:['Science','Terrain'],freq:['hebdo','2mois','ponct'],           mode:['terrain','les2'] },
+  { ico:'🎓', name:'Éducation à l\'environnement',desc:'Ateliers scolaires, sensibilisation grand public', score:0, motiv:'sensibiliser',  comp:['Education'],        freq:['2mois','ponct'],                    mode:['terrain','les2'] },
+  { ico:'📣', name:'Communication & plaidoyer',  desc:'Réseaux sociaux, presse, campagnes',                score:0, motiv:'sensibiliser',  comp:['Communication'],    freq:['hebdo','2mois'],                    mode:['distance','les2'] },
+  { ico:'🧹', name:'Collecte & nettoyage',       desc:'Opérations ramassage, sensibilisation terrain',     score:0, motiv:'terrain',       comp:['Terrain'],          freq:['ponct','2mois'],                    mode:['terrain'] },
+  { ico:'📋', name:'Mission support',            desc:'Admin, finance, RH, informatique',                  score:0, motiv:'competence',    comp:['Administratif','Numérique'], freq:['hebdo','2mois'],            mode:['distance','les2'] },
+];
+
+// ══════════════════════════════════
+// FLOW — séquence des étapes
+// ══════════════════════════════════
+const STEPS = [
+  {
+    id: 'welcome',
+    botMsg: ['Bonjour ! 👋 Je suis <strong>Terra</strong>, l\'assistante de Terre Commune.', 'Je vais vous aider à trouver <em>la mission bénévole qui vous correspond</em> en quelques questions. C\'est rapide et sans engagement !'],
+    type: 'action',
+    actionLabel: 'Commencer →',
+    next: 'prenom'
+  },
+  {
+    id: 'prenom',
+    botMsg: ['Pour commencer — <strong>comment vous appelez-vous ?</strong>'],
+    type: 'text',
+    placeholder: 'Votre prénom…',
+    key: 'prenom',
+    next: 'motiv'
+  },
+  {
+    id: 'motiv',
+    botMsgFn: () => [`Ravi de vous rencontrer, <strong>${STATE.prenom}</strong> ! 🌿`, 'Qu\'est-ce qui vous amène à vouloir vous engager pour l\'environnement ?'],
+    type: 'single',
+    key: 'motiv',
+    choices: [
+      { val:'biodiversite', ico:'🦋', label:'Protéger la biodiversité' },
+      { val:'terrain',      ico:'🌳', label:'Agir sur le terrain' },
+      { val:'sensibiliser', ico:'📢', label:'Sensibiliser & éduquer' },
+      { val:'competence',   ico:'🔬', label:'Apporter mes compétences' },
+      { val:'communaute',   ico:'🤝', label:'Rejoindre une communauté' },
+    ],
+    next: 'freq'
+  },
+  {
+    id: 'freq',
+    botMsg: ['À quelle <strong>fréquence</strong> souhaitez-vous vous engager ?'],
+    type: 'cards',
+    key: 'freq',
+    choices: [
+      { val:'hebdo',    ico:'🔁', label:'Chaque semaine',       sub:'Engagement régulier' },
+      { val:'2mois',    ico:'📅', label:'Quelques fois/mois',   sub:'Soutenu et raisonnable' },
+      { val:'ponct',    ico:'⚡', label:'Ponctuel',             sub:'Actions, événements' },
+      { val:'vacances', ico:'☀️', label:'Pendant mes vacances', sub:'Chantiers, expéditions' },
+    ],
+    next: 'mode'
+  },
+  {
+    id: 'mode',
+    botMsg: ['Préférez-vous intervenir <strong>sur le terrain</strong> ou <strong>à distance</strong> ?'],
+    type: 'single',
+    key: 'mode',
+    choices: [
+      { val:'terrain',  ico:'🌳', label:'Sur le terrain' },
+      { val:'distance', ico:'💻', label:'À distance' },
+      { val:'les2',     ico:'🔀', label:'Les deux, je suis flexible' },
+    ],
+    next: 'jours'
+  },
+  {
+    id: 'jours',
+    botMsg: ['Et quels <strong>jours</strong> vous conviennent le mieux ?'],
+    type: 'days',
+    key: 'jours',
+    next: 'zone'
+  },
+  {
+    id: 'zone',
+    botMsg: ['Dans quelle <strong>région</strong> souhaitez-vous agir ?'],
+    type: 'select',
+    key: 'zone',
+    options: ['Île-de-France','Auvergne-Rhône-Alpes','Occitanie','Provence-Alpes-Côte d\'Azur','Nouvelle-Aquitaine','Bretagne & Pays de la Loire','Grand Est','Hauts-de-France','Normandie','Centre-Val de Loire','Bourgogne-Franche-Comté','Outre-mer'],
+    next: 'comp'
+  },
+  {
+    id: 'comp',
+    botMsg: ['Quelles <strong>compétences</strong> pouvez-vous apporter ? (plusieurs choix possibles)'],
+    type: 'multi',
+    key: 'comp',
+    choices: [
+      { val:'Terrain',        ico:'🥾', label:'Travaux terrain & chantiers' },
+      { val:'Science',        ico:'🔬', label:'Sciences naturelles' },
+      { val:'Education',      ico:'🎓', label:'Éducation à l\'environnement' },
+      { val:'Communication',  ico:'📣', label:'Communication' },
+      { val:'Photographie',   ico:'📷', label:'Photo & vidéo' },
+      { val:'Numérique',      ico:'💻', label:'Informatique & data' },
+      { val:'Administratif',  ico:'📋', label:'Gestion & admin' },
+    ],
+    next: 'profil'
+  },
+  {
+    id: 'profil',
+    botMsg: ['Presque terminé ! Quelques infos pour vous <strong>contacter</strong>.'],
+    type: 'form',
+    next: 'matching'
+  },
+  {
+    id: 'matching',
+    type: 'matching',
+    next: 'results'
+  },
+  {
+    id: 'results',
+    type: 'results',
+    next: 'confirm'
+  },
+  {
+    id: 'confirm',
+    type: 'confirm'
+  }
+];
+
+// ══════════════════════════════════
+// ENGINE
+// ══════════════════════════════════
+let currentStepId = 'welcome';
+let totalSteps = STEPS.length;
+let stepIndex = 0;
+const selectedMissions = [];
+
+function getStep(id) { return STEPS.find(s => s.id === id); }
+
+function updateProgress() {
+  const pct = Math.round((stepIndex / (totalSteps - 1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '%';
+}
+
+function scrollDown() {
+  const feed = document.getElementById('chatFeed');
+  setTimeout(() => feed.scrollTo({ top: feed.scrollHeight, behavior: 'smooth' }), 50);
+}
+
+// Ajoute un groupe de bulles bot
+function addBotMessages(msgs, delay = 0) {
+  return new Promise(resolve => {
+    const feed = document.getElementById('chatFeed');
+
+    // Typing indicator
+    const typing = document.createElement('div');
+    typing.className = 'typing';
+    typing.innerHTML = '<div class="typing-bubble"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+    feed.appendChild(typing);
+    scrollDown();
+
+    setTimeout(() => {
+      typing.remove();
+      const group = document.createElement('div');
+      group.className = 'msg-group bot';
+      msgs.forEach(msg => {
+        const b = document.createElement('div');
+        b.className = 'bubble-bot';
+        b.innerHTML = msg;
+        group.appendChild(b);
+      });
+      feed.appendChild(group);
+      scrollDown();
+      resolve();
+    }, delay + 700);
+  });
+}
+
+// Ajoute une bulle user
+function addUserMessage(text) {
+  const feed = document.getElementById('chatFeed');
+  const group = document.createElement('div');
+  group.className = 'msg-group user';
+  const b = document.createElement('div');
+  b.className = 'bubble-user';
+  b.textContent = text;
+  group.appendChild(b);
+  feed.appendChild(group);
+  scrollDown();
+}
+
+// ══════════════════════════════════
+// RENDER ANSWER ZONE
+// ══════════════════════════════════
+function renderStep(stepId) {
+  const step = getStep(stepId);
+  const zone = document.getElementById('answerZone');
+  zone.innerHTML = '';
+
+  if (step.type === 'action') {
+    const btn = document.createElement('button');
+    btn.className = 'confirm-btn';
+    btn.textContent = step.actionLabel;
+    btn.onclick = () => advance(step, null, step.actionLabel);
+    zone.appendChild(btn);
+  }
+
+  else if (step.type === 'text') {
+    const row = document.createElement('div');
+    row.className = 'text-input-row';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'text-input';
+    inp.placeholder = step.placeholder || 'Votre réponse…';
+    inp.oninput = () => { btn.disabled = inp.value.trim().length < 2; };
+    const btn = document.createElement('button');
+    btn.className = 'send-btn';
+    btn.innerHTML = '→';
+    btn.disabled = true;
+    btn.onclick = () => {
+      const val = inp.value.trim();
+      if (!val) return;
+      STATE[step.key] = val;
+      advance(step, val, val);
+    };
+    inp.onkeydown = (e) => { if (e.key === 'Enter' && !btn.disabled) btn.click(); };
+    row.appendChild(inp); row.appendChild(btn);
+    zone.appendChild(row);
+    const hint = document.createElement('div');
+    hint.className = 'answer-hint';
+    hint.textContent = 'Appuyez sur Entrée ou →';
+    zone.appendChild(hint);
+    setTimeout(() => inp.focus(), 100);
+  }
+
+  else if (step.type === 'single') {
+    const wrap = document.createElement('div');
+    wrap.className = 'chips-wrap';
+    step.choices.forEach(c => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = `<span class="chip-ico">${c.ico}</span> ${c.label}`;
+      chip.onclick = () => {
+        STATE[step.key] = c.val;
+        wrap.querySelectorAll('.chip').forEach(ch => ch.classList.remove('selected'));
+        chip.classList.add('selected');
+        setTimeout(() => advance(step, c.val, c.ico + ' ' + c.label), 300);
+      };
+      wrap.appendChild(chip);
+    });
+    zone.appendChild(wrap);
+  }
+
+  else if (step.type === 'cards') {
+    const grid = document.createElement('div');
+    grid.className = 'chips-grid';
+    step.choices.forEach(c => {
+      const card = document.createElement('div');
+      card.className = 'chip-card';
+      card.innerHTML = `<span class="chip-card-ico">${c.ico}</span><div class="chip-card-text"><div class="chip-card-title">${c.label}</div><div class="chip-card-sub">${c.sub}</div></div>`;
+      card.onclick = () => {
+        STATE[step.key] = c.val;
+        grid.querySelectorAll('.chip-card').forEach(ch => ch.classList.remove('selected'));
+        card.classList.add('selected');
+        setTimeout(() => advance(step, c.val, c.ico + ' ' + c.label), 300);
+      };
+      grid.appendChild(card);
+    });
+    zone.appendChild(grid);
+  }
+
+  else if (step.type === 'days') {
+    STATE.jours = [];
+    const pills = document.createElement('div');
+    pills.className = 'day-pills';
+    ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].forEach(d => {
+      const pill = document.createElement('div');
+      pill.className = 'day-pill';
+      pill.textContent = d;
+      pill.onclick = () => {
+        pill.classList.toggle('selected');
+        if (pill.classList.contains('selected')) { STATE.jours.push(d); } else { STATE.jours = STATE.jours.filter(v => v !== d); }
+        btn.disabled = STATE.jours.length === 0;
+      };
+      pills.appendChild(pill);
+    });
+    zone.appendChild(pills);
+    const btn = document.createElement('button');
+    btn.className = 'confirm-btn';
+    btn.textContent = 'Valider mes disponibilités →';
+    btn.disabled = true;
+    btn.onclick = () => advance(step, STATE.jours, STATE.jours.join(', '));
+    zone.appendChild(btn);
+  }
+
+  else if (step.type === 'select') {
+    const sel = document.createElement('select');
+    sel.className = 'bot-select';
+    sel.innerHTML = '<option value="">— Choisissez votre région —</option>';
+    step.options.forEach(o => {
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o;
+      sel.appendChild(opt);
+    });
+    sel.onchange = () => { STATE[step.key] = sel.value; btn.disabled = !sel.value; };
+    zone.appendChild(sel);
+    const btn = document.createElement('button');
+    btn.className = 'confirm-btn';
+    btn.textContent = 'Confirmer →';
+    btn.disabled = true;
+    btn.onclick = () => advance(step, sel.value, '📍 ' + sel.value);
+    zone.appendChild(btn);
+  }
+
+  else if (step.type === 'multi') {
+    STATE[step.key] = [];
+    const wrap = document.createElement('div');
+    wrap.className = 'chips-wrap';
+    step.choices.forEach(c => {
+      const chip = document.createElement('div');
+      chip.className = 'chip';
+      chip.innerHTML = `<span class="chip-ico">${c.ico}</span> ${c.label}`;
+      chip.onclick = () => {
+        chip.classList.toggle('selected');
+        if (chip.classList.contains('selected')) { STATE[step.key].push(c.val); } else { STATE[step.key] = STATE[step.key].filter(v => v !== c.val); }
+        btn.disabled = STATE[step.key].length === 0;
+      };
+      wrap.appendChild(chip);
+    });
+    zone.appendChild(wrap);
+    const btn = document.createElement('button');
+    btn.className = 'confirm-btn';
+    btn.textContent = 'Valider mes compétences →';
+    btn.disabled = true;
+    btn.onclick = () => advance(step, STATE[step.key], '🛠️ ' + STATE[step.key].join(', '));
+    zone.appendChild(btn);
+  }
+
+  else if (step.type === 'form') {
+    // Email + Téléphone mini-form
+    const ageRow = document.createElement('div');
+    ageRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;';
+    const ageSel = document.createElement('select');
+    ageSel.className = 'bot-select';
+    ageSel.style.marginBottom = '0';
+    ageSel.innerHTML = '<option value="">Votre âge…</option><option>15–25 ans</option><option>26–40 ans</option><option>41–60 ans</option><option>60 ans et +</option>';
+    const expSel = document.createElement('select');
+    expSel.className = 'bot-select';
+    expSel.style.marginBottom = '0';
+    expSel.innerHTML = '<option value="">Expérience bénévole ?</option><option value="oui">Oui, j\'en ai une</option><option value="non">Non, première fois</option>';
+    ageRow.appendChild(ageSel); ageRow.appendChild(expSel);
+    zone.appendChild(ageRow);
+
+    const emailRow = document.createElement('div');
+    emailRow.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;';
+    const emailInp = document.createElement('input');
+    emailInp.type = 'email'; emailInp.className = 'text-input'; emailInp.placeholder = 'votre@email.fr';
+    emailInp.style.borderRadius = '14px';
+    const telInp = document.createElement('input');
+    telInp.type = 'tel'; telInp.className = 'text-input'; telInp.placeholder = '06 XX XX XX XX';
+    telInp.style.borderRadius = '14px';
+    emailRow.appendChild(emailInp); emailRow.appendChild(telInp);
+    zone.appendChild(emailRow);
+
+    const checkValidity = () => {
+      btn.disabled = !(ageSel.value && expSel.value && emailInp.value.includes('@') && telInp.value.length > 8);
+    };
+    [ageSel, expSel, emailInp, telInp].forEach(el => el.addEventListener('input', checkValidity));
+    [ageSel, expSel].forEach(el => el.addEventListener('change', checkValidity));
+
+    const btn = document.createElement('button');
+    btn.className = 'confirm-btn';
+    btn.textContent = 'Trouver ma mission →';
+    btn.disabled = true;
+    btn.onclick = () => {
+      STATE.age = ageSel.value; STATE.exp = expSel.value;
+      STATE.email = emailInp.value.trim(); STATE.tel = telInp.value.trim();
+      advance(step, true, '✅ Coordonnées enregistrées');
+    };
+    zone.appendChild(btn);
+  }
+}
+
+// ══════════════════════════════════
+// ADVANCE
+// ══════════════════════════════════
+async function advance(step, value, displayText) {
+  // Vider la zone de réponse
+  document.getElementById('answerZone').innerHTML = '';
+
+  // Afficher la réponse de l'utilisateur
+  if (displayText && step.type !== 'action') {
+    addUserMessage(displayText);
+  }
+
+  stepIndex++;
+  updateProgress();
+
+  const nextId = step.next;
+  currentStepId = nextId;
+  const nextStep = getStep(nextId);
+  if (!nextStep) return;
+
+  // Afficher les messages du bot
+  let msgs = [];
+  if (nextStep.botMsg) msgs = nextStep.botMsg;
+  else if (nextStep.botMsgFn) msgs = nextStep.botMsgFn();
+
+  if (msgs.length) {
+    await addBotMessages(msgs, 200);
+  }
+
+  // Cas spéciaux
+  if (nextStep.type === 'matching') {
+    showMatching();
+    return;
+  }
+  if (nextStep.type === 'results') {
+    showResults();
+    return;
+  }
+  if (nextStep.type === 'confirm') {
+    showConfirm();
+    return;
+  }
+
+  renderStep(nextId);
+  scrollDown();
+}
+
+// ══════════════════════════════════
+// MATCHING ANIMATION
+// ══════════════════════════════════
+function showMatching() {
+  const zone = document.getElementById('answerZone');
+  zone.innerHTML = '';
+
+  // Message bot matching
+  addBotMessages(['🔍 J\'analyse votre profil pour trouver <em>vos meilleures missions</em>…'], 0).then(() => {
+    const matchWrap = document.createElement('div');
+    matchWrap.style.cssText = 'padding:16px 0;';
+
+    // Barre de progression
+    const trackWrap = document.createElement('div');
+    trackWrap.style.cssText = 'margin:0 20px;';
+    const track = document.createElement('div');
+    track.style.cssText = 'height:6px;background:var(--cream-2);border-radius:3px;overflow:hidden;margin-bottom:12px;';
+    const fill = document.createElement('div');
+    fill.style.cssText = 'height:6px;background:var(--lime);border-radius:3px;width:0;transition:width 0.5s ease;';
+    track.appendChild(fill); trackWrap.appendChild(track);
+    zone.appendChild(trackWrap);
+
+    const phrases = ['Analyse de votre motivation…','Croisement avec vos disponibilités…','Exploration des missions locales…','Calcul des scores de compatibilité…','Sélection des meilleures missions…'];
+    const label = document.createElement('div');
+    label.style.cssText = 'font-size:13px;color:var(--mid);text-align:center;margin-bottom:6px;';
+    label.textContent = phrases[0];
+    zone.appendChild(label);
+
+    let i = 0;
+    const interval = setInterval(() => {
+      i++;
+      fill.style.width = (i / phrases.length * 90) + '%';
+      if (phrases[i]) label.textContent = phrases[i];
+      if (i >= phrases.length - 1) {
+        clearInterval(interval);
+        fill.style.width = '100%';
+        label.textContent = '✅ Missions trouvées !';
+        setTimeout(() => {
+          stepIndex++;
+          updateProgress();
+          currentStepId = 'results';
+          showResults();
+        }, 800);
+      }
+    }, 700);
+  });
+}
+
+// ══════════════════════════════════
+// RÉSULTATS
+// ══════════════════════════════════
+function scoreMission(m) {
+  let s = 0, max = 7;
+  if (m.motiv === STATE.motiv) s += 3;
+  if (m.mode.includes(STATE.mode)) s += 2;
+  if (m.freq.includes(STATE.freq)) s += 2;
+  STATE.comp.forEach(c => { if (m.comp.includes(c)) s = Math.min(s + 1, max); });
+  return Math.round((s / max) * 100);
+}
+
+function showResults() {
+  const scored = MISSIONS.map(m => ({ ...m, pct: scoreMission(m) })).sort((a, b) => b.pct - a.pct).slice(0, 4);
+
+  addBotMessages([
+    `Super ${STATE.prenom} ! 🎉 Voici les <strong>${scored.length} missions</strong> qui vous correspondent le mieux. Sélectionnez celle(s) qui vous intéressent !`
+  ], 200).then(() => {
+    const zone = document.getElementById('answerZone');
+    zone.innerHTML = '';
+
+    const resultsWrap = document.createElement('div');
+    resultsWrap.style.paddingBottom = '8px';
+
+    const selected = [];
+
+    scored.forEach(m => {
+      const card = document.createElement('div');
+      card.className = 'result-card';
+      card.innerHTML = `
+        <div class="rc-ico">${m.ico}</div>
+        <div class="rc-body">
+          <div class="rc-name">${m.name}</div>
+          <div class="rc-desc">${m.desc}</div>
+        </div>
+        <div class="rc-score">${m.pct}%</div>
+        <div class="rc-check"></div>`;
+      card.onclick = () => {
+        card.classList.toggle('selected');
+        card.querySelector('.rc-check').textContent = card.classList.contains('selected') ? '✓' : '';
+        if (card.classList.contains('selected')) selected.push(m.name);
+        else selected.splice(selected.indexOf(m.name), 1);
+        btn.disabled = selected.length === 0;
+      };
+      resultsWrap.appendChild(card);
+    });
+
+    zone.appendChild(resultsWrap);
+
+    const btn = document.createElement('button');
+    btn.className = 'confirm-btn';
+    btn.textContent = 'Confirmer ma sélection →';
+    btn.disabled = true;
+    btn.onclick = () => {
+      stepIndex++;
+      updateProgress();
+      currentStepId = 'confirm';
+      addUserMessage('✅ ' + selected.join(', '));
+      document.getElementById('answerZone').innerHTML = '';
+      setTimeout(() => showConfirm(), 400);
+    };
+    zone.appendChild(btn);
+    scrollDown();
+  });
+}
+
+// ══════════════════════════════════
+// CONFIRMATION
+// ══════════════════════════════════
+function showConfirm() {
+  const feed = document.getElementById('chatFeed');
+  const zone = document.getElementById('answerZone');
+  zone.innerHTML = '';
+  updateProgress();
+
+  addBotMessages([
+    `🌿 <strong>C'est tout bon, ${STATE.prenom} !</strong> Votre profil a bien été transmis à votre antenne Terre Commune.`,
+    `Un email de confirmation a été envoyé à <strong>${STATE.email}</strong>. Notre équipe revient vers vous sous 48h !`
+  ], 300).then(() => {
+    // Étapes suivantes dans le feed
+    const stepsGroup = document.createElement('div');
+    stepsGroup.className = 'msg-group bot';
+    const stepsCard = document.createElement('div');
+    stepsCard.className = 'bubble-bot';
+    stepsCard.innerHTML = `<div style="font-weight:700;margin-bottom:10px;">Voici la suite :</div>`;
+    [
+      ['1', 'Votre dossier est examiné', 'Votre référent local revient vers vous sous 48h'],
+      ['2', 'Un appel de bienvenue', 'Un bénévole expérimenté vous contacte'],
+      ['3', 'Votre première action', 'Vous participez à une action dans votre région'],
+    ].forEach(([n, t, s]) => {
+      stepsCard.innerHTML += `<div style="display:flex;gap:10px;margin-bottom:8px;align-items:flex-start;">
+        <div style="width:22px;height:22px;border-radius:50%;background:var(--green-lt);border:2px solid var(--green-mid);font-size:11px;font-weight:700;color:var(--green);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">${n}</div>
+        <div><div style="font-weight:700;font-size:13px;">${t}</div><div style="font-size:12px;color:var(--light);">${s}</div></div>
+      </div>`;
+    });
+    stepsGroup.appendChild(stepsCard);
+    feed.appendChild(stepsGroup);
+    scrollDown();
+
+    // Bouton recommencer dans la zone de réponse
+    setTimeout(() => {
+      const restart = document.createElement('button');
+      restart.className = 'restart-btn';
+      restart.textContent = '🔄 Recommencer la démo';
+      restart.onclick = () => location.reload();
+      zone.appendChild(restart);
+    }, 800);
+  });
+}
+
+// ══════════════════════════════════
+// INIT — premier message
+// ══════════════════════════════════
+async function init() {
+  const step = getStep('welcome');
+  const msgs = step.botMsg;
+  await addBotMessages(msgs, 300);
+  renderStep('welcome');
+}
+
+init();
+</script>
+</body>
+</html>

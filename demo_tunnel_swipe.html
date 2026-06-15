@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Terre Commune — Bénévoles</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'DM Sans', sans-serif;
+  background: #1B4332;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── PHONE SHELL (simulé) ── */
+.phone {
+  width: 390px;
+  height: 844px;
+  background: #F5F3EE;
+  border-radius: 44px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 0 2px #2A3040;
+  display: flex; flex-direction: column;
+}
+
+/* Notch */
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 34px; background: #0A0E12;
+  border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+/* ── ÉCRANS (tous empilés, un seul visible) ── */
+.screen {
+  position: absolute; inset: 0;
+  display: none; flex-direction: column;
+}
+.screen.active { display: flex; }
+
+/* ─────────────────────────
+   ÉCRAN 0 — ACCUEIL
+───────────────────────── */
+#s0 {
+  background: linear-gradient(175deg, #1B4332 0%, #0D2218 100%);
+  align-items: center; justify-content: center; text-align: center;
+  padding: 60px 32px 48px; gap: 22px;
+}
+#s0::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 35%, rgba(82,183,136,0.2) 0%, transparent 60%);
+  pointer-events: none;
+}
+.s0-ico   { font-size: 80px; animation: float 3s ease-in-out infinite; position: relative; z-index:1; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.s0-title { font-family:'Lora',serif; font-size:34px; font-weight:700; color:#fff; line-height:1.15; position:relative;z-index:1; }
+.s0-title em { font-style:italic; color:#B7E4C7; }
+.s0-sub   { font-size:15px; color:rgba(255,255,255,0.6); line-height:1.6; max-width:260px; position:relative;z-index:1; }
+.s0-cta   {
+  background: #52B788; color:#fff; border:none; border-radius:50px;
+  padding:18px 48px; font-family:'DM Sans',sans-serif;
+  font-size:18px; font-weight:800; cursor:pointer;
+  box-shadow:0 8px 32px rgba(82,183,136,0.5);
+  position:relative;z-index:1;
+  animation: pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse { 0%,100%{box-shadow:0 8px 32px rgba(82,183,136,0.45)} 50%{box-shadow:0 8px 48px rgba(82,183,136,0.65)} }
+.s0-steps { display:flex; gap:8px; align-items:center; position:relative;z-index:1; }
+.s0-step  { font-size:12px; color:rgba(255,255,255,0.4); }
+.s0-dot   { width:3px; height:3px; background:rgba(255,255,255,0.2); border-radius:50%; }
+
+/* ─────────────────────────
+   ÉCRANS SWIPE (1–10)
+───────────────────────── */
+.sw-screen {
+  background: #fff;
+}
+
+/* Topbar */
+.sw-top {
+  padding: 44px 20px 12px;
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.sw-back-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: #F5F3EE; border: none; font-size: 16px;
+  cursor: pointer; color: #666; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.sw-prog-wrap { flex:1; }
+.sw-prog-lbl  { font-size:10px; font-weight:700; color:#999; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:5px; }
+.sw-prog-track{ height:3px; background:#EEEAE4; border-radius:2px; overflow:hidden; }
+.sw-prog-fill { height:3px; background:#52B788; border-radius:2px; transition:width 0.4s; }
+.sw-counter   { font-size:13px; font-weight:700; color:#999; flex-shrink:0; }
+
+/* Zone carte */
+.sw-stage {
+  flex:1; display:flex; align-items:center; justify-content:center;
+  padding:8px 20px 0; position:relative; user-select:none;
+}
+
+.sw-card {
+  width:100%; height:100%;
+  background:#fff; border-radius:24px;
+  border:2px solid #EEEAE4;
+  box-shadow:0 8px 32px rgba(26,26,26,0.10);
+  display:flex; flex-direction:column; overflow:hidden;
+  cursor:grab; position:relative;
+}
+.sw-card:active { cursor:grabbing; }
+
+.sw-stamp {
+  position:absolute; z-index:10; top:24px;
+  font-size:18px; font-weight:900;
+  border:3px solid; border-radius:8px; padding:5px 12px;
+  opacity:0; pointer-events:none; letter-spacing:1px;
+}
+.sw-stamp.oui { left:20px;  color:#52B788; border-color:#52B788; transform:rotate(-12deg); }
+.sw-stamp.non { right:20px; color:#E55;    border-color:#E55;    transform:rotate(12deg); }
+
+.card-visual {
+  height:170px; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:76px;
+}
+.card-body { padding:20px 22px 18px; flex:1; overflow:hidden; }
+.card-tag   { font-size:11px; font-weight:700; color:#2D9B67; text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+.card-title { font-family:'Lora',serif; font-size:22px; font-weight:700; color:#1B4332; line-height:1.2; margin-bottom:8px; }
+.card-desc  { font-size:13px; color:#666; line-height:1.55; }
+.card-pills { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+.card-pill  { background:#F0F9F4; border-radius:20px; padding:4px 11px; font-size:11px; font-weight:600; color:#2D6A4F; }
+
+/* Boutons bas */
+.sw-btns {
+  padding:12px 20px 22px;
+  display:flex; align-items:center; justify-content:center;
+  gap:18px; flex-shrink:0;
+}
+.btn-no {
+  width:56px; height:56px; border-radius:50%;
+  background:#fff; border:2.5px solid #EEEAE4;
+  font-size:22px; cursor:pointer; color:#E55;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 3px 12px rgba(26,26,26,0.08);
+}
+.btn-no:active  { background:#FFF0F0; border-color:#E55; transform:scale(0.93); }
+.sw-hint { font-size:11px; color:#BBB; text-align:center; flex:1; line-height:1.4; }
+.btn-yes {
+  width:56px; height:56px; border-radius:50%;
+  background:#52B788; border:none;
+  font-size:22px; cursor:pointer; color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 18px rgba(82,183,136,0.45);
+}
+.btn-yes:active { background:#2D9B67; transform:scale(0.93); }
+
+/* ─────────────────────────
+   ÉCRAN CONTACT (11)
+───────────────────────── */
+#s11 { background:#1B4332; overflow-y:auto; }
+.contact-hero {
+  padding:52px 28px 24px;
+  display:flex; flex-direction:column; align-items:center;
+  text-align:center; gap:14px; flex-shrink:0;
+  position:relative;
+}
+.contact-hero::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse at 50% 40%, rgba(82,183,136,0.15) 0%, transparent 60%);
+}
+.ch-orb {
+  width:80px; height:80px; border-radius:50%;
+  background:linear-gradient(135deg,#D8F3DC,#fff);
+  border:4px solid rgba(82,183,136,0.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:40px; position:relative; z-index:1;
+  animation:orbP 2s ease-in-out infinite;
+}
+@keyframes orbP{0%,100%{box-shadow:0 0 0 0 rgba(82,183,136,0.3)}50%{box-shadow:0 0 0 16px rgba(82,183,136,0)}}
+.ch-title { font-family:'Lora',serif; font-size:26px; font-weight:700; color:#fff; line-height:1.2; position:relative;z-index:1; }
+.ch-title em { font-style:italic; color:#B7E4C7; }
+.ch-sub { font-size:14px; color:rgba(255,255,255,0.6); line-height:1.5; position:relative;z-index:1; }
+.ch-chips { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; position:relative;z-index:1; }
+.ch-chip { background:rgba(255,255,255,0.12); border:1.5px solid rgba(255,255,255,0.2); border-radius:50px; padding:5px 12px; font-size:12px; font-weight:600; color:#fff; }
+
+.contact-form {
+  background:#fff; border-radius:28px 28px 0 0;
+  padding:28px 24px 48px; flex:1;
+}
+.cf-title { font-family:'Lora',serif; font-size:20px; font-weight:700; color:#1B4332; margin-bottom:5px; }
+.cf-sub   { font-size:13px; color:#666; line-height:1.5; margin-bottom:22px; }
+.cf-label { font-size:11px; font-weight:700; color:#999; text-transform:uppercase; letter-spacing:0.7px; margin-bottom:7px; display:block; }
+.cf-input {
+  width:100%; background:#F5F3EE; border:2px solid #E8E5DE;
+  border-radius:14px; padding:15px 18px;
+  font-family:'DM Sans',sans-serif; font-size:17px; font-weight:600; color:#1A1A1A;
+  outline:none; transition:border-color 0.2s; margin-bottom:14px;
+}
+.cf-input:focus { border-color:#52B788; background:#fff; }
+.cf-input::placeholder { color:#C8C4BC; font-weight:400; }
+.cf-btn {
+  width:100%; background:#52B788; border:none; border-radius:14px;
+  padding:17px; font-family:'DM Sans',sans-serif;
+  font-size:17px; font-weight:800; color:#fff; cursor:pointer;
+  box-shadow:0 6px 22px rgba(82,183,136,0.4); margin-top:6px;
+}
+.cf-btn:disabled { background:#C8C8C0; box-shadow:none; cursor:not-allowed; }
+.cf-legal { font-size:11px; color:#BBB; text-align:center; margin-top:11px; line-height:1.5; }
+/* Carrousel missions matchées */
+.match-carousel { margin-bottom:20px; }
+.match-carousel-title { font-size:11px; font-weight:700; color:#999; text-transform:uppercase; letter-spacing:0.8px; margin-bottom:10px; }
+.carousel-track-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; }
+.carousel-track-wrap::-webkit-scrollbar { display:none; }
+.carousel-track { display:flex; gap:10px; padding-bottom:4px; }
+.carousel-card {
+  flex-shrink:0; width:180px;
+  background:#F0F9F4; border:2px solid #C8EDD8;
+  border-radius:16px; padding:14px 16px;
+  display:flex; flex-direction:column; gap:6px;
+}
+.cc-ico   { font-size:28px; }
+.cc-title { font-size:13px; font-weight:700; color:#1B4332; line-height:1.3; }
+.cc-tag   { font-size:11px; font-weight:600; color:#2D9B67; background:#D8F3DC; border-radius:20px; padding:3px 9px; width:fit-content; }
+
+
+/* ─────────────────────────
+   ÉCRAN MERCI (12)
+───────────────────────── */
+#s12 {
+  background:linear-gradient(175deg,#1B4332 0%,#0D2218 100%);
+  align-items:center; justify-content:center; text-align:center;
+  padding:60px 32px 48px; gap:18px;
+}
+.merci-ico   { font-size:70px; }
+.merci-title { font-family:'Lora',serif; font-size:30px; font-weight:700; color:#fff; }
+.merci-title em { font-style:italic; color:#B7E4C7; }
+.merci-sub   { font-size:15px; color:rgba(255,255,255,0.6); line-height:1.6; max-width:270px; }
+.merci-steps { width:100%; display:flex; flex-direction:column; gap:9px; }
+.mstep { background:rgba(255,255,255,0.08); border-radius:14px; padding:13px 16px; display:flex; gap:12px; align-items:flex-start; text-align:left; }
+.mstep-n { width:24px; height:24px; border-radius:50%; background:#52B788; font-size:11px; font-weight:800; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.mstep-t { font-size:13px; font-weight:700; color:#fff; margin-bottom:1px; }
+.mstep-s { font-size:11px; color:rgba(255,255,255,0.45); }
+.merci-restart { background:none; border:2px solid rgba(255,255,255,0.18); border-radius:50px; padding:11px 22px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:700; color:rgba(255,255,255,0.5); cursor:pointer; }
+
+/* badge */
+.badge { position:absolute; bottom:12px; right:16px; background:rgba(27,67,50,0.9); color:#fff; border-radius:50px; padding:4px 11px; font-size:10px; font-weight:600; display:flex; align-items:center; gap:4px; z-index:50; }
+.badge span { background:#52B788; color:#1B4332; border-radius:20px; padding:1px 6px; font-weight:700; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="notch"></div>
+
+  <!-- S0 ACCUEIL -->
+  <div class="screen active" id="s0">
+    <div class="s0-ico">🌿</div>
+    <div class="s0-title">Terre Commune<br>a besoin de <em>vous.</em></div>
+    <div class="s0-sub">Trouvez votre mission bénévole idéale en moins de 2 minutes.</div>
+    <button class="s0-cta" onclick="goSwipe(0)">Je me lance →</button>
+    <div class="s0-steps">
+      <span class="s0-step">5 motivations</span><div class="s0-dot"></div>
+      <span class="s0-step">5 missions</span><div class="s0-dot"></div>
+      <span class="s0-step">1 contact</span>
+    </div>
+  </div>
+
+  <!-- S1–S10 SWIPE (générés en JS) -->
+
+  <!-- S11 CONTACT -->
+  <div class="screen" id="s11">
+    <div class="contact-hero">
+      <div class="ch-orb">🌿</div>
+      <div class="ch-title">Vos missions<br><em>vous attendent !</em></div>
+      <div class="ch-sub">Laissez-nous votre contact — on revient vers vous sous 48h.</div>
+      <div class="ch-chips" id="chChips"></div>
+    </div>
+    <div class="contact-form">
+      <div class="match-carousel" id="matchCarousel" style="display:none;">
+        <div class="match-carousel-title">Vos missions en tête 🌿</div>
+        <div class="carousel-track-wrap">
+          <div class="carousel-track" id="carouselTrack"></div>
+        </div>
+      </div>
+      <div class="cf-sub">On vous recontacte sous 48h.</div>
+      <input type="text" id="cfPrenom" class="cf-input" placeholder="Prénom" oninput="checkCF()">
+      <input type="email" id="cfEmail" class="cf-input" placeholder="Email" oninput="checkCF()">
+      <button class="cf-btn" id="cfBtn" disabled onclick="submitCF()">Je me lance ! 🌿</button>
+      <div class="cf-legal">Données utilisées uniquement pour vous recontacter. Pas de spam.</div>
+    </div>
+  </div>
+
+  <!-- S12 MERCI -->
+  <div class="screen" id="s12">
+    <div class="merci-ico">🌿</div>
+    <div class="merci-title" id="merciTitle"><em>Merci !</em></div>
+    <div class="merci-sub">Votre candidature a bien été reçue. Notre équipe vous contacte rapidement.</div>
+    <div class="merci-steps">
+      <div class="mstep"><div class="mstep-n">1</div><div><div class="mstep-t">Dossier examiné</div><div class="mstep-s">Retour sous 48h</div></div></div>
+      <div class="mstep"><div class="mstep-n">2</div><div><div class="mstep-t">Appel de bienvenue</div><div class="mstep-s">Un bénévole expérimenté vous contacte</div></div></div>
+      <div class="mstep"><div class="mstep-n">3</div><div><div class="mstep-t">Première action</div><div class="mstep-s">Dans votre région</div></div></div>
+    </div>
+    <button class="merci-restart" onclick="location.reload()">🔄 Recommencer</button>
+  </div>
+
+  <div class="badge">🎨 Démo <span>Swipe</span></div>
+</div>
+
+<script>
+// ════════════════════════════
+// DATA
+// ════════════════════════════
+const CARDS = [
+  // Motivations (0–4)
+  { phase:'Motivations', ico:'🦋', bg:'#EAF7EF', tag:'Nature & vie sauvage', title:'Protéger la biodiversité', desc:'Agir pour la faune, la flore et les milieux naturels menacés. Chaque espèce compte.', pills:['Terrain','Nature','Sciences'] },
+  { phase:'Motivations', ico:'🌳', bg:'#EDF5EE', tag:'Action concrète',       title:'Agir sur le terrain',     desc:'Planter, restaurer, entretenir. Des missions physiques avec des résultats visibles et immédiats.', pills:['Chantiers','Forêts','Zones humides'] },
+  { phase:'Motivations', ico:'📢', bg:'#FEF6E4', tag:'Transmission',         title:'Sensibiliser & éduquer',  desc:"Transmettre l'amour de la nature aux enfants et au grand public. Ateliers, stands, animations.", pills:['Écoles','Événements','Pédagogie'] },
+  { phase:'Motivations', ico:'🔬', bg:'#EEF3FD', tag:'Expertise',            title:'Apporter mes compétences',desc:'Communication, droit, informatique, finance — toutes les expertises sont utiles à la cause.', pills:['Support','Distance','Flexible'] },
+  { phase:'Motivations', ico:'🤝', bg:'#F5EEF8', tag:'Collectif',            title:'Rejoindre une communauté',desc:'Faire partie d\'un mouvement, partager des valeurs fortes, agir ensemble pour la planète.', pills:['Collectif','Rencontres','Engagé'] },
+  // Missions (5–9)
+  { phase:'Missions', ico:'🌳', bg:'#EDF5EE', tag:'Terrain · Nature',      title:'Chantier nature',           desc:'Restauration de milieux, plantation d\'espèces locales, entretien de haies et zones humides.', pills:['1x/mois','Demi-journée','En équipe'] },
+  { phase:'Missions', ico:'🦋', bg:'#EAF7EF', tag:'Sciences · Terrain',    title:'Observation & inventaire',  desc:'Suivi de la faune et flore locale dans le cadre de programmes de sciences participatives.', pills:['Sorties','Terrain','Formation fournie'] },
+  { phase:'Missions', ico:'🎓', bg:'#FEF6E4', tag:'Éducation · Animation', title:'Sensibilisation & ateliers',desc:'Animations en milieu scolaire, stands lors d\'événements, visites guidées en pleine nature.', pills:['Écoles','Événements','Flexible'] },
+  { phase:'Missions', ico:'📣', bg:'#EEF3FD', tag:'Communication',         title:'Communication & plaidoyer', desc:'Réseaux sociaux, rédaction, relations presse, campagnes de sensibilisation — à distance.', pills:['Distance','Flexible','Créatif'] },
+  { phase:'Missions', ico:'🧹', bg:'#FFF0E8', tag:'Action · Visible',      title:'Collecte & nettoyage',      desc:'Opérations de ramassage dans les espaces naturels et urbains. Impact immédiat et visible.', pills:['Ponctuel','Terrain','Convivial'] },
+];
+
+const SEL = [];   // indices des cartes likées
+let currentIdx = -1;  // -1 = accueil, 0-9 = swipe, 10 = contact
+
+// ════════════════════════════
+// NAVIGATION
+// ════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ════════════════════════════
+// GÉNÉRATION DES ÉCRANS SWIPE
+// ════════════════════════════
+function buildSwipeScreen(idx) {
+  const c = CARDS[idx];
+  const phase = idx < 5 ? 'Motivations' : 'Missions';
+  const posInPhase = idx < 5 ? idx : idx - 5;
+  const total = 5;
+  const pct = Math.round((posInPhase / total) * 100);
+
+  const el = document.createElement('div');
+  el.className = 'screen sw-screen';
+  el.id = 'sw' + idx;
+  el.innerHTML = `
+    <div class="sw-top">
+      <button class="sw-back-btn" id="backBtn${idx}">←</button>
+      <div class="sw-prog-wrap">
+        <div class="sw-prog-lbl">${phase} · ${posInPhase + 1} sur ${total}</div>
+        <div class="sw-prog-track"><div class="sw-prog-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="sw-counter">${posInPhase + 1}/${total}</div>
+    </div>
+    <div class="sw-stage">
+      <div class="sw-card" id="card${idx}">
+        <div class="sw-stamp oui" id="stampOui${idx}">J\'aime ♥</div>
+        <div class="sw-stamp non" id="stampNon${idx}">Passer ✕</div>
+        <div class="card-visual" style="background:${c.bg}">${c.ico}</div>
+        <div class="card-body">
+          <div class="card-tag">${c.tag}</div>
+          <div class="card-title">${c.title}</div>
+          <div class="card-desc">${c.desc}</div>
+          <div class="card-pills">${c.pills.map(p=>`<span class="card-pill">${p}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div>
+    <div class="sw-btns">
+      <button class="btn-no"  id="btnNo${idx}">✕</button>
+      <div class="sw-hint">← Passer &nbsp;·&nbsp; J'aime →</div>
+      <button class="btn-yes" id="btnYes${idx}">♥</button>
+    </div>`;
+
+  document.querySelector('.phone').insertBefore(el, document.getElementById('s11'));
+  return el;
+}
+
+// Pré-générer tous les écrans swipe
+for (let i = 0; i < 10; i++) buildSwipeScreen(i);
+
+// ════════════════════════════
+// SWIPE ENGINE
+// ════════════════════════════
+let drag = { on: false, x0: 0, dx: 0, cardEl: null, ou: null, no: null };
+
+function attachDrag(idx) {
+  const card    = document.getElementById('card' + idx);
+  const stampOu = document.getElementById('stampOui' + idx);
+  const stampNo = document.getElementById('stampNon' + idx);
+  const btnNo   = document.getElementById('btnNo'  + idx);
+  const btnYes  = document.getElementById('btnYes' + idx);
+  const backBtn = document.getElementById('backBtn' + idx);
+
+  btnNo.onclick  = () => doSwipe(idx, false);
+  btnYes.onclick = () => doSwipe(idx, true);
+  backBtn.onclick = () => {
+    if (idx === 0) { showScreen('s0'); currentIdx = -1; }
+    else { goSwipe(idx - 1); }
+  };
+
+  function onStart(e) {
+    drag.on = true; drag.cardEl = card; drag.ou = stampOu; drag.no = stampNo;
+    const pt = e.touches ? e.touches[0] : e;
+    drag.x0 = pt.clientX; drag.dx = 0;
+    card.style.transition = 'none';
+  }
+  card.addEventListener('mousedown',  onStart);
+  card.addEventListener('touchstart', onStart, { passive: true });
+}
+
+// Listeners globaux (une seule fois)
+document.addEventListener('mousemove', e => {
+  if (!drag.on || !drag.cardEl) return;
+  drag.dx = e.clientX - drag.x0;
+  applyDrag();
+});
+document.addEventListener('touchmove', e => {
+  if (!drag.on || !drag.cardEl) return;
+  drag.dx = e.touches[0].clientX - drag.x0;
+  applyDrag();
+  e.preventDefault();
+}, { passive: false });
+document.addEventListener('mouseup',  endDrag);
+document.addEventListener('touchend', endDrag);
+
+function applyDrag() {
+  const rot = drag.dx * 0.07;
+  drag.cardEl.style.transform = `translateX(${drag.dx}px) rotate(${rot}deg)`;
+  const r = Math.min(1, Math.abs(drag.dx) / 90);
+  if (drag.ou) drag.ou.style.opacity = drag.dx > 0 ? r : 0;
+  if (drag.no) drag.no.style.opacity = drag.dx < 0 ? r : 0;
+}
+
+function endDrag() {
+  if (!drag.on) return;
+  drag.on = false;
+  if (drag.ou) drag.ou.style.opacity = 0;
+  if (drag.no) drag.no.style.opacity = 0;
+  const idx = currentIdx;
+  if (drag.dx > 90)       flyOut(drag.cardEl, true,  () => doSwipe(idx, true));
+  else if (drag.dx < -90) flyOut(drag.cardEl, false, () => doSwipe(idx, false));
+  else {
+    drag.cardEl.style.transition = 'transform 0.3s cubic-bezier(.4,0,.2,1)';
+    drag.cardEl.style.transform = '';
+  }
+  drag.cardEl = null;
+}
+
+function flyOut(card, right, cb) {
+  const tx = right ? 600 : -600;
+  card.style.transition = 'transform 0.3s cubic-bezier(.4,0,.2,1), opacity 0.3s';
+  card.style.transform  = `translateX(${tx}px) rotate(${right ? 18 : -18}deg)`;
+  card.style.opacity    = '0';
+  setTimeout(cb, 280);
+}
+
+function doSwipe(idx, liked) {
+  if (liked) SEL.push(idx);
+  // Réinitialiser la carte pour un éventuel retour
+  const card = document.getElementById('card' + idx);
+  if (card) {
+    card.style.transition = 'none';
+    card.style.transform  = '';
+    card.style.opacity    = '';
+  }
+  // Suivant
+  if (idx < 9) {
+    goSwipe(idx + 1);
+  } else {
+    buildContactChips();
+    showScreen('s11');
+    currentIdx = 10;
+  }
+}
+
+// ════════════════════════════
+// NAVIGATION SWIPE
+// ════════════════════════════
+function goSwipe(idx) {
+  currentIdx = idx;
+  showScreen('sw' + idx);
+  attachDrag(idx);
+}
+
+// ════════════════════════════
+// CONTACT
+// ════════════════════════════
+function buildContactChips() {
+  // Chips hero
+  const chips = document.getElementById('chChips');
+  const liked = SEL.map(i => CARDS[i]);
+  chips.innerHTML = liked.length
+    ? liked.slice(0,4).map(c => `<div class="ch-chip">✓ ${c.title}</div>`).join('')
+    : '<div class="ch-chip">🌿 Bénévole passionné·e</div>';
+
+  // Carrousel missions matchées
+  const track = document.getElementById('carouselTrack');
+  const carousel = document.getElementById('matchCarousel');
+  const missions = liked.filter(c => CARDS.indexOf(c) >= 5); // phase missions
+  const all = liked.length ? liked : CARDS.slice(5,8); // fallback si rien liké
+  track.innerHTML = all.map(c => `
+    <div class="carousel-card">
+      <div class="cc-ico">${c.ico}</div>
+      <div class="cc-title">${c.title}</div>
+      <div class="cc-tag">${c.tag}</div>
+    </div>`).join('');
+  if (track.innerHTML) carousel.style.display = 'block';
+}
+
+function checkCF() {
+  const p = document.getElementById('cfPrenom').value.trim();
+  const e = document.getElementById('cfEmail').value.trim();
+  document.getElementById('cfBtn').disabled = !(p.length >= 2 && e.includes('@'));
+}
+
+function submitCF() {
+  const p = document.getElementById('cfPrenom').value.trim();
+  document.getElementById('merciTitle').innerHTML = `<em>Merci ${p} !</em>`;
+  showScreen('s12');
+}
+</script>
+</body>
+</html>
